@@ -176,9 +176,9 @@ function render(){
  let html=''
  if(home)html='<div class="title"><div class="mast"><small>ＮＡＭＥＢＯＵＮＤ</small><h1>寄名</h1><span class="seal">壹</span><p class="sub">多一副碗筷</p></div><div class="titlebar"><p>第一章　・　第三位客人</p>'+btn(s?'resume':'start',s?(s.n===END&&!s.q.length?'章末紀錄':'繼續遊戲'):'開始遊戲','main')+row(s?btn('reset','重新開始','quiet'):'',btn('credits','製作與授權','quiet'))+'</div></div>'
  else{
-  const {n,r,q,inv,sel}=s
-  html='<header>'+btn('menu','☰ 選單')+'<b>'+rooms[r]+'</b><span>'+steps[n][0]+'</span>'+btn('notes','筆記')+btn('hint','提示')+'</header><div class="play">'+scene()+'<nav>'+(view?btn('back','‹ 返回'):paths[r].map((v,i)=>btn('go'+v,(i?'':'‹ ')+rooms[v]+(i?' ›':''))).join(''))+'</nav></div>'+(saved?'':'<div class="task"><b>未存檔</b>此瀏覽器無法儲存進度。</div>')+'<footer>'
-  for(let i=0;i<5;i++)html+=inv[i]?btn('pick'+inv[i],'<span class="item">'+art(items[inv[i]][1])+'</span><span class="sr">'+items[inv[i]][0]+'</span>','slot'+(inv[i]===sel?' chosen':'')):'<span class="slot"></span>'
+  const {n,r,q,inv,sel}=s,tie=inv.includes(2)&&inv.includes(4)&&!q.length // 第一次組合道具，提示到綁好為止
+  html='<header>'+btn('menu','☰ 選單')+'<b>'+rooms[r]+'</b><span>'+steps[n][0]+'</span>'+btn('notes','筆記')+btn('hint','提示')+'</header><div class="play">'+scene()+'<nav>'+(view?btn('back','‹ 返回'):paths[r].map((v,i)=>btn('go'+v,(i?'':'‹ ')+rooms[v]+(i?' ›':''))).join(''))+'</nav></div>'+(saved?'':'<div class="task"><b>未存檔</b>此瀏覽器無法儲存進度。</div>')+(tie?'<div class="task tip" role="status"><b>組合</b>'+(sel===2?'再點木筷，綁在一起。':sel===4?'再點紅棉線，綁在一起。':'先點紅棉線，再點木筷。')+'</div>':'')+'<footer>'
+  for(let i=0;i<5;i++)html+=inv[i]?btn('pick'+inv[i],'<span class="item">'+art(items[inv[i]][1])+'</span><span class="sr">'+items[inv[i]][0]+'</span>','slot'+(inv[i]===sel?' chosen':tie&&(inv[i]===2||inv[i]===4)?' pair-up':'')):'<span class="slot"></span>'
   html+=btn(sel?'inspect':'help',sel?'查看'+items[sel][0]:'玩法','quiet')+'</footer>'
   if(q.length){
    const [who,line,pic,face]=q[0]
@@ -210,7 +210,7 @@ function modal(){
  case 'credits':t='製作與授權';b=p('寄名　第一部・第一章試玩版\n靜態插圖為本專案以 AI 圖像工具製作，走廊影子、草圖與紅線以程式繪製。\n雨、敲門、開箱、碗筷、椅子、布料等為真人錄音，驚悚音效與其餘短音由程式合成。')+'<p><a href="https://commons.wikimedia.org/wiki/File:Rain_(1).ogg" target="_blank" rel="noopener">Rain (1)</a> · ezwa（pdsounds.org）· 公有領域</p>'+p('物件錄音：stephan、chocoholic、thore（pdsounds.org，經 Wikimedia Commons）· 公有領域。錄音均經剪輯並調整音量。');break
  case 'reset':t='重頭開始？';b=p('將覆蓋這個瀏覽器的第一章進度。')+btn('start','確認重玩','main')+btn('close','取消');break
  case 'menu':t='第三位客人';b=p(saved?'已自動儲存在此瀏覽器。':'此瀏覽器無法儲存進度。')+btn('mute',s.mute?'開啟聲音':'關閉聲音')+btn('guide',s.guide?'隱藏互動點':'標示可互動處')+btn('help','玩法')+btn('credits','製作與授權')+btn('home','回標題');break
- case 'help':t='屋內探索';b=p('點場景裡的物件調查。點下方地名移動，點對話往下讀。')+p('點一下道具拿在手上，再點要使用的地方。再點一次道具就能放下。右下角可以查看細節。')+p('找不到路時，試試「提示」，或在選單開啟互動點。');break
+ case 'help':t='屋內探索';b=p('點場景裡的物件調查。點下方地名移動，點對話往下讀。')+p('點一下道具拿在手上，再點要使用的地方。再點一次道具就能放下。右下角可以查看細節。')+p('有些道具可以組合。先點一件，再點另一件。')+p('找不到路時，試試「提示」，或在選單開啟互動點。');break
  case 'notes':t='以安的筆記';b='<div class="reading">'+(s.notes.map(p).join('')||p('雨一直下。記得把畫稿交出去。'))+'</div>';break
  case 'hint':t='想一想';const h=n===12&&s.flags.rice?['','把碗洗好','水槽裡還剩最後一只碗。','點廚房的水槽。']:steps[n];b=p(h[1])+h.slice(2,2+s.level).map(p).join('')+(s.level<h.length-2?btn('more',['給我一點方向','看具體做法','直接看答案'][s.level]):btn('guide',s.guide?'隱藏互動點':'標示可互動處'))+(n===20?btn('skiptest','跳過這題，繼續劇情 ›','skip'):'');break
  case 'inspect':t=items[s.sel][0];b='<span class="item big">'+art(items[s.sel][1])+'</span>'+p(items[s.sel][2]);break
@@ -696,7 +696,8 @@ function act(a){
 #
 （她擦乾碗，拿了塊藍條紋布。）
 以安：先放上面。這樣明天就知道你拿了幾只。
-（碗有缺口，認得出來。可是筷子每雙都長得一樣。）`);break
+（碗有缺口，認得出來。可是筷子每雙都長得一樣。得綁個東西做記號。）
+〔操作〕道具可以組合。先點下方的紅棉線，再點木筷，就能綁在一起。`);break
  case 'cab':
   if(s.n===16){view='cab';sfx('lid');if(!s.flags.cab){s.flags.cab=1;play(`#CG024
 （聿舟右手托著碗，左手護住上櫃的尖角。以安習慣性地低了頭。）

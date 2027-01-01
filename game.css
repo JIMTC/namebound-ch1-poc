@@ -132,3 +132,5 @@ header button[data-do=hint]{animation:nudge 1.6s ease-in-out 25s infinite} /* ÂÅ
 .card .skip{margin:0 0 10px;border-color:#e6bc82;color:#ffe3b4}
 .facts{list-style:none;margin:4px 0 0;padding:0;font-size:15px;line-height:1.8;color:#c9bda6}.facts .known{color:#ffdc98}
 div.rec{margin-top:7px;border:1px solid var(--edge);text-align:center}
+.slot.pair-up{border-color:#ffdf9e;animation:pairup 1.4s ease-in-out infinite}
+@keyframes pairup{50%{background:#8a5a33;box-shadow:0 0 12px #ffdf9e99}}
