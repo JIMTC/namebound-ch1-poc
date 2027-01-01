@@ -107,7 +107,7 @@ function sfx(k){
  sound.fx[k]?.()
 }
 // 雨聲整章只有一軌，從不重播，只隨門窗遠近變大小和變悶：[音量, 悶的程度]
-const RAIN={3:[.036,1800],0:[.026,1100],1:[.022,1000],2:[.007,700],4:[.012,600],5:[.009,600]}
+const RAIN={3:[.036,1800],0:[.026,1100],1:[.022,1000],2:[.007,700],4:[.012,600],5:[.009,600],6:[.014,700],7:[.055,3200]}
 function rainAt(){
  const {n,r,q,flags}=s,pic=q[0]?.[2]||''
  if(n>=END-1)return [0,500,pic==='BLACK'?.05:3] // 只有結尾切黑才全靜，中間的黑畫面雨照下
@@ -127,7 +127,7 @@ function ambience(){
  if(off)return
  sound.rain.set(...rainAt())
  sound.fan.set(n===1&&fan===0&&r===0?.045:0,0,.5)
- const black=q[0]?.[2]==='BLACK',t=black||n===END?0:n>=24?.085:n===23?(r===1?.07:.035):n===18?.06:n===10?.035:0
+ const black=q[0]?.[2]==='BLACK',t=black||n===END?0:n>=24?.085:n===23?(r===1?.07:.035):n===18||s.x?.trip>0&&s.x.trip<5?.06:n===10?.035:0
  sound.tension.set(t,0,black||n===END?.05:2.5)
 }
 document.addEventListener('visibilitychange',()=>{if(sound){document.hidden?sound.ctx.suspend():sound.ctx.resume();ambience()}})

@@ -17,7 +17,7 @@ const hallShadow=(()=>{
  <path d="M-10 -20 Q-14 -10 -13 6 L-11 0 -8 4 M10 -23 Q18 -6 12 5 L9 -5Z"/>
  <path d="M-9 -24 Q-17 -18 -15 1 M8 -26 Q16 -22 16 -6" fill="none" stroke="currentColor" stroke-width=".9"/>`
  const fingers=`<path d="M-3 -2 Q-6 4 -5 10 L-6 16 -4 15 -2 8 -2 17 -4 22 -1 20 1 11 2 17 1 22 4 18 4 8 6 15 7 13 6 5 10 10 8 4 3 -2Z"/>`
- function pose(t){
+ function pose(t,tilt=0){
   const lean=ease(t,220,920),lift=ease(t,740,1920),snap=ease(t,1330,1530)
   const tall=lift*.7+snap*.3,unfold=ease(t,980,1950)
   const bend=lean*(1-tall),twist=ease(t,1980,2075)
@@ -41,10 +41,12 @@ const hallShadow=(()=>{
    d+=`<g transform="translate(${wrist} ${wy}) rotate(${side*22-15*bend}) scale(${-side} 1)">${fingers}</g>`
   }
   d+=`<path d="M${x-w} ${y+4} Q${x-w-1} ${y-5} ${x-6} ${y-10} L${x-5} ${neck-9} h11 L${x+7} ${y-10} Q${x+w} ${y-5} ${x+w} ${y+4} C${x+w+3} ${y+26} ${hipX+13} ${hipY-27} ${hipX+19} ${hipY+7+tall*13} l-4 -4 -1 8 -4 -6 -3 11 -3 -8 -4 5 -1 -6 -4 10 -3 -6 -4 2 -2 -9 -5 4 Q${x-w-2} ${y+26} ${x-w} ${y+4}Z"/>
-  <g transform="translate(${x-2-7*bend} ${neck}) rotate(${-16-41*lean+50*snap+47*twist})">${scalp}<g transform="rotate(${10+40*lean-41*snap-47*twist} 0 -14)">${locks}</g></g>`
+  <g transform="translate(${x-2-7*bend} ${neck}) rotate(${-16-41*lean+50*snap+47*twist+tilt})">${scalp}<g transform="rotate(${10+40*lean-41*snap-47*twist} 0 -14)">${locks}</g></g>`
   return d
  }
- const picture=standing=>`<svg ${svg} class="specter${standing?' upright':''}" fill="#090609" color="#090609">${pose(standing?3000:0)}</svg>`
+ // 影05a：坐著的影子慢半拍，把手抬到耳邊
+ const ear=()=>`<g class="ear">${limb(243,308,262,331,7,5)}<g class="fore">${limb(262,331,246,286,5,2.8)}<g transform="translate(246 286) rotate(196)">${fingers}</g></g></g>`
+ const picture=(standing,tilt=0,mimic=0)=>`<svg ${svg} class="specter${standing?' upright':''}" fill="#090609" color="#090609">${pose(standing?3000:0,tilt)}${mimic?ear():''}</svg>`
  // A separate foreshortened hand crosses the edge of the frame for one beat.
  const reach=`<svg ${svg} class="reach" fill="#070507" color="#070507">
  <path d="M-80 704 Q42 443 102 416 Q127 392 159 392 L163 327 236 336 260 401 Q399 398 467 666 L480 780 H-80Z"/>

@@ -1,14 +1,14 @@
 'use strict'
 const game=document.querySelector('#game')
-const rooms=['客廳','餐廳','廚房','臥室','走廊','玄關'], paths=[[4,1,5],[0,2],[1],[4],[3,0],[0]]
+const rooms=['客廳','餐廳','廚房','臥室','走廊','玄關','樓梯間','騎樓'], paths=[[4,1,5],[0,2],[1],[4],[3,0],[0],[],[]]
 const items={2:['紅棉線','THR','從扇軸上拆下來的。褪了色，兩頭都打了結。用來綁東西剛好。'],4:['木筷','STK','多出來的那雙。跟家裡其他筷子長得一模一樣，沒有綁過東西的痕跡。'],5:['綁了紅線的筷子','STR','紅線繞了三圈，打了死結。這樣就不會跟別雙弄混。'],1:['十字起子','OBJ011','握把沾著乾掉的白漆。十字頭，剛好能拆小螺絲。'],6:['湯鍋','SOUP','蘿蔔湯，滿滿一鍋。底下墊著隔熱布，快點找地方放。'],3:['青魚碗','OBJ013','碗足有一道缺口。青魚的尾巴，剛好斷在那裡。']}
 // 每一步：[時間, 目標（只在「提示」裡出現）, 第一層提示, 第二層提示]
 const steps=[
 ['18:02','回聿舟的訊息','手機在書桌上。','點臥室左邊亮著的手機。'],
-['18:06','找出客廳喀噠聲的來源','聲音跟風向有關。得先讓它停下來，再打開網罩。','拔掉插頭，用紅箱裡的十字起子拆網罩。軸心的線要從最上面那一圈開始抽。','每個交叉點都看一下，誰壓著誰。一路都壓在別人上面的，才抽得動。'],
-['18:12','準備兩人份的晚飯','米要煮幾杯，冰箱上的便條寫得很清楚。','一個人一杯。明天不帶便當，所以是兩杯。'],
+['18:06','找出客廳喀噠聲的來源','聲音跟風向有關。得先讓它停下來，再打開網罩。','拔掉插頭，用紅箱裡的十字起子拆網罩。軸心的線要從最上面那一圈開始抽。','每個交叉點都看一下，誰壓著誰。一路都壓在別人上面的，才抽得動。裝回網罩時，掛鉤朝上，先掛上緣再壓下緣。'],
+['18:12','準備兩人份的晚飯','米要煮幾杯，冰箱上的便條寫得很清楚。','一個人一杯，明天不帶便當。新米，水要比米的刻度少半格。','米兩杯，水加到 1 跟 2 的中間。'],
 ['18:20','把草圖補完','圖紙跟著以安到了廚房。','點電鍋旁的圖紙和鉛筆。'],
-['18:39','去應門','聿舟在門外，兩手都拿著飲料。','從餐廳、客廳走到玄關，點大門。'],
+['18:39','去應門','聿舟在門外，兩手都拿著飲料。','從餐廳、客廳走到玄關，點大門。開門後，比對哪一袋飲料才是聿舟的。'],
 ['18:41','讓陽台的門打得開','六個條件要同時成立。大桌子怎麼擺都塞不下。','先把桌子畫小，直著擺。蔥和曬衣架都靠欄杆，會佔掉最上面那排三格。','桌子直放在第二欄最上面。以安坐最左邊那欄的第二格，蔥在她正上方。聿舟坐桌子另一邊，曬衣架放到右上角。'],
 ['18:43','看看桌上的碗','飯剛盛好。','左、中、右三只碗都碰碰看。'],
 ['18:45','把湯端上桌','湯還在爐子上。','到廚房，點爐上的湯鍋。'],
@@ -22,7 +22,7 @@ const steps=[
 ['翌日 18:50','準備開飯','電鍋蓋沒蓋好。','在廚房，點電鍋。'],
 ['18:54','桌上這副，是昨晚那副嗎','碗要比，筷子也要比。昨晚做過記號。','打開上櫃。看碗底；再拿起手上的筷子，跟櫃子裡那雙比。然後按「想一想」。','還在布上的碗，推翻又拿出來。沒動過的死結，推翻換過筷子。吻合的缺口，推翻只是長得像。'],
 ['18:58','跟上聿舟的視線','他剛才一直看著走廊。','從客廳往走廊。'],
-['19:05','看清楚牆上的影子','先弄清楚哪兩道影子是自己的，再看是什麼東西投出來的。','立燈亮著時，請兩個人各抬一次手。再換燈、拉窗簾、搬椅子，最後看那道影子。'],
+['19:05','看清楚牆上的影子','先弄清楚哪兩道影子是自己的，再看是什麼東西投出來的。','立燈亮著時，請兩個人各抬一次手。再換燈、拉窗簾、搬椅子，把兩張描圖對齊，最後點坐著的那道影子。'],
 ['19:20','回到桌邊','以安想再擺一次碗筷。','經過客廳，回餐廳。'],
 ['19:26','找出多一副碗筷的條件','要弄清楚三件事：跟誰坐下、坐哪裡、用什麼碗，有沒有關係。只有四次機會。','跟前面試過的比，一次只換一樣，才知道是哪一件造成的。以安坐的時候不會多，看不出座位和碗有沒有關係。','第一次請以安坐，第二次只換成聿舟。後面兩次都讓聿舟坐，一次只換座位，一次只換碗。'],
 ['19:50','留住他','他還站在門邊，不敢坐下。','點餐桌右邊發亮的那張椅子，替他拉開。'],
@@ -41,6 +41,7 @@ for(const line of s?.q||[]){
  if(line[2]==='BG008+X_shelf_bowl+TH1')line[2]='X_shelf_bowl'
  if(line[2]==='CG025+TH2')line[2]='CG025'
 }
+if(s&&!s.x){s.x=newX([['basin','paper'],['mesh'],['bag'],['trace'],['exit','signs','prints']].filter((_,i)=>s.n>[0,1,4,18,18][i]).flat());if(s.n>=19)s.x.trip=5;if(s.fan>3)s.x.done.push('mesh')} // 舊存檔：走過的段落不補題
 if(s&&!s.four){s.tests=[];s.last=null;s.four=1} // 舊存檔：換座位改成四次，從頭試
 const people=[A,Y],seats=['靠窗','靠門'],sets=['白瓷碗','淺褐陶碗'],sides=['左邊的碗','中間的碗','右邊的碗']
 
@@ -66,7 +67,7 @@ function play(text){
 function next(note){if(note)s.notes.push(note);s.n++;s.level=0;s.sel=0;panel='';view=''}
 function fail(msg){warning=msg;s.miss++;sfx('tight')}
 function start(){
- s={n:0,r:3,q:[],inv:[],sel:0,notes:[],flags:{},fan:0,box:0,cups:0,temp:[0,0],light:0,who:0,seat:0,set:0,tests:[],wind:[],clues:['warm','memo'],board:{rice:['','','',''],set:['','','']},row:0,took:0,four:1,plan:{t:[2,1],a:[1,1],y:[4,2],p:[0,0],r:[3,0],small:0,turn:0,pick:''},rot:5,raise:0,tips:0,level:0,miss:0,mute:s?.mute||false,guide:false}
+ s={n:0,r:3,q:[],inv:[],sel:0,notes:[],flags:{},fan:0,box:0,cups:0,temp:[0,0],light:0,who:0,seat:0,set:0,tests:[],wind:[],clues:['warm','memo'],board:{rice:['','','',''],set:['','','']},row:0,took:0,four:1,plan:{t:[2,1],a:[1,1],y:[4,2],p:[0,0],r:[3,0],small:0,turn:0,pick:''},rot:5,raise:0,x:newX(),tips:0,level:0,miss:0,mute:s?.mute||false,guide:false}
  home=false;panel='';view=''
  play(`#BLACK
 （現代，台灣。這場雨下到第五天了。）
@@ -98,7 +99,11 @@ const sticks=m=>'<svg viewBox="0 0 100 100"><g stroke-linecap="round" stroke-wid
 const thread=(x,y,k,r,loose)=>'<svg viewBox="0 0 900 1600"><g transform="translate('+x*9+' '+y*16+') rotate('+r+') scale('+k+')" fill="none" stroke-linecap="round"><g stroke="#2a0a08" stroke-width="6" opacity=".6" transform="translate(1 3)">'+thr(loose)+'</g><g stroke="#b23a31" stroke-width="3.4">'+thr(loose)+'</g></g></svg>'
 const thr=l=>l?'<path d="M-34 6q12-20 30-8t30-4q14-10 22 2M-34 6l-5-4M48-4l5 5"/>':'<path d="M-6-9v18M0-9v18M6-9v18M6 8q6 10 1 20M0 9q-8 8-5 18"/>'
 // Keep the old layer names valid in saved dialogue queues.
-GLYPH.X_sit=()=>hallShadow.picture(false)
+GLYPH.X_sit=()=>hallShadow.picture(false,s.light&2?-13:0)
+// 夜04：空椅後面牆上的影子，頭先轉過來
+GLYPH.X_turned=()=>'<svg class="turned" viewBox="0 0 900 1600" fill="#03050a"><path d="M452 590q0-98 50-122 24-10 34-18v-34h36v34q10 8 34 18 50 24 50 122z"/><g class="head"><path d="M554 292q44 0 46 56 0 46-24 68-22 16-44 0-24-22-24-68 2-56 46-56z"/><path d="M510 330q-14 52-10 106l12-22 4 34 10-46zM598 330q14 52 10 106l-12-22-4 34-10-46z"/><path class="nose" d="M514 340l-24 26 24 10z"/></g></svg>'
+GLYPH.X_ear=()=>hallShadow.picture(false,-13,1)
+GLYPH.X_plate=()=>'<svg class="plate" viewBox="0 0 900 1600"><g text-anchor="middle">'+PLATE()+'</g></svg>'
 GLYPH.X_stand=()=>hallShadow.picture(true)
 const revisedArt=new Set(['X_shelf_bowl','CG024','CG025','CG003','CG005','CG006','CG007','X_mid2','X_right2'])
 const src=k=>'art/'+k+'.webp'+(revisedArt.has(k)?'?v=17':'')
@@ -114,7 +119,7 @@ function sketch(){
 function hall(arm=''){
  const {n,light}=s
  if(n!==18)return n>18?'X_hall_top+X_curtain':'BG006'
- return (light&1?'X_hall_top+X_pair_short':'X_hall_lamp+X_pair_long'+arm)+(light&2?'+X_curtain':'+FX014')+'+X_sit'+(light&4?'':(light&1?'+FX013':'+FX012')+'+OBJ015')
+ return (light&1?'X_hall_top+X_pair_short':'X_hall_lamp+X_pair_long'+arm)+(light&2?'+X_curtain':'+FX014')+(s.x.mimic?'+X_ear':'+X_sit')+(light&4?'':(light&1?'+FX013':'+FX012')+'+OBJ015')
 }
 function scene(){
  const {n,r,flags,fan,box,light}=s
@@ -160,22 +165,32 @@ function scene(){
   pic=n>=23?'BG009':'BG002'+(n?'+OBJ024':'')
   if(!n||n===14&&!flags.mom||n>0&&n<4&&!flags.shop)a+=hit('phone','手機',22,58,18,7)
   if(n===14||n===22)a+=hit('bed','床',73,66,52,34)
-  if(n<3&&!flags.desk)a+=hit('desk','畫紙',13,64,24,8)
+  if(n===1&&!isDone('basin'))a+=hit('basin','漏水的窗框',36,24,30,26,MARK)
+  if(n===1&&!isDone('paper'))a+=hit('paper','畫紙',13,64,24,8,MARK)
+  else if(n<3&&!flags.desk)a+=hit('desk','畫紙',13,64,24,8)
  }else if(r===4){
   pic=hall()
   if(n===18){
    a+=hit('shadow','牆上的影子',55,46,18,24)
    a+=hit('light0','立燈',67,42,12,13)+hit('light1','窗戶',83,37,20,36)
    if(!(light&4))a+=hit('light2','椅子',67,62,20,17)
+   if(isDone('trace')&&!s.x.mimic)a+=hit('notit','站著的影子',42,66,26,8)
   }
+ }else if(r===6){
+  const v=land()
+  pic='BG011'+(v.shoe?'+X_st_shoes':'')+(v.sign?'+X_st_sign':'')+'+X_plate'
+  a=s.x.trip===1?hit('look0','門牌',...SPOT.plate)+hit('look1','鞋架',...SPOT.shoes)+hit('look2','窗外',...SPOT.win)+hit('look3','樓層牌',...SPOT.floor):hit('exit','牆上的逃生圖',...SPOT.map,MARK)
+ }else if(r===7){
+  pic='BG012';a=hit(s.x.trip===3?'signs':'prints','玻璃',...SPOT.glass,MARK)
  }else{
   pic='BG004'
   if(n===4)a+=hit('door','大門',38,49,34,50,MARK)
+  if(n===19&&s.x.trip<5)a+=hit('out','大門',38,49,34,50,MARK)
   if(n===12&&!flags.rice)a+=hit('chain','大門',38,49,34,50)
   if(n<21&&!flags.shoes)a+=hit('shoes','拖鞋',67,79,28,10)
  }
  const dark=n>=23&&r!==1&&r!==3
- return '<div class="room'+(dark?' night':'')+(s.guide?' guides':'')+'">'+layers(pic)+a+'</div>'+(!view&&thinking()||n===16?'<div class="acts">'+btn('board','想一想')+'</div>':r===1&&n===25?'<div class="acts">'+btn('step','再靠近一點')+'</div>':r===4&&n===18?'<div class="acts">'+btn('raise0','以安抬手')+btn('raise1','請聿舟抬手')+'</div>':'')
+ return '<div class="room'+(dark?' night':'')+(s.guide?' guides':'')+'">'+layers(pic)+a+'</div>'+(!view&&thinking()||n===16?'<div class="acts">'+btn('board','想一想')+'</div>':r===1&&n===25?'<div class="acts">'+btn('step','再靠近一點')+'</div>':r===4&&n===18?'<div class="acts">'+btn('raise0','以安抬手')+btn('raise1','請聿舟抬手')+(s.raise===3&&light===7&&!isDone('trace')?btn('trace','比對描圖','main'):'')+'</div>':r===6&&s.x.trip===1?'<div class="acts">'+btn('up','↑ 上一層')+btn('down','↓ 下一層')+btn('real2','這裡是二樓','main')+'</div>':'')
 }
 function render(){
  const cue=!home&&s.q[0]?.[4]
@@ -184,8 +199,8 @@ function render(){
  let html=''
  if(home)html='<div class="title"><div class="mast"><small>ＮＡＭＥＢＯＵＮＤ</small><h1>寄名</h1><span class="seal">壹</span><p class="sub">多一副碗筷</p></div><div class="titlebar"><p>第一章　・　第三位客人</p>'+btn(s?'resume':'start',s?(s.n===END&&!s.q.length?'章末紀錄':'繼續遊戲'):'開始遊戲','main')+row(s?btn('reset','重新開始','quiet'):'',btn('credits','製作與授權','quiet'))+'</div></div>'
  else{
-  const {n,r,q,inv,sel}=s,tie=inv.includes(2)&&inv.includes(4)&&!q.length // 第一次組合道具，提示到綁好為止
-  html='<header>'+btn('menu','☰ 選單')+'<b>'+rooms[r]+'</b><span>'+steps[n][0]+'</span>'+btn('notes','筆記')+btn('hint','提示')+'</header><div class="play">'+scene()+'<nav>'+(view?btn('back','‹ 返回'):paths[r].map((v,i)=>btn('go'+v,(i?'':'‹ ')+rooms[v]+(i?' ›':''))).join(''))+'</nav></div>'+(saved?'':'<div class="task"><b>未存檔</b>此瀏覽器無法儲存進度。</div>')+(tie?'<div class="task tip" role="status"><b>組合</b>'+(sel===2?'再點木筷，綁在一起。':sel===4?'再點紅棉線，綁在一起。':'先點紅棉線，再點木筷。')+'</div>':'')+'<footer>'
+  const {n,r,q,inv,sel}=s,idle=!q.length&&n===1&&r===3&&!(isDone('basin')&&isDone('paper')),tie=inv.includes(2)&&inv.includes(4)&&!q.length // 第一次組合道具，提示到綁好為止
+  html='<header>'+btn('menu','☰ 選單')+'<b>'+rooms[r]+'</b><span>'+(r>5?'19:20':steps[n][0])+'</span>'+btn('notes','筆記')+btn('hint','提示')+'</header><div class="play">'+scene()+'<nav>'+(view?btn('back','‹ 返回'):paths[r].map((v,i)=>btn('go'+v,(i?'':'‹ ')+rooms[v]+(i?' ›':''))).join(''))+'</nav></div>'+(saved?'':'<div class="task"><b>未存檔</b>此瀏覽器無法儲存進度。</div>')+(tie?'<div class="task tip" role="status"><b>組合</b>'+(sel===2?'再點木筷，綁在一起。':sel===4?'再點紅棉線，綁在一起。':'先點紅棉線，再點木筷。')+'</div>':'')+(idle?'<div class="task tip" role="status"><b>先處理</b>窗框在漏水，畫紙也鬆了。點發亮的地方。</div>':'')+'<footer>'
   for(let i=0;i<5;i++)html+=inv[i]?btn('pick'+inv[i],'<span class="item">'+art(items[inv[i]][1])+'</span><span class="sr">'+items[inv[i]][0]+'</span>','slot'+(inv[i]===sel?' chosen':tie&&(inv[i]===2||inv[i]===4)?' pair-up':'')):'<span class="slot"></span>'
   html+=btn(sel?'inspect':'help',sel?'查看'+items[sel][0]:'玩法','quiet')+'</footer>'
   if(q.length){
@@ -215,21 +230,22 @@ const result=o=>seatArt(o)+(o.who?'+OBJ003':'')+'+'+setArt(o)
 function modal(){
  let t,b=''
  const {n,cups,who,seat,set,tests,last}=s||{}
+ if(PZ[panel]){t=PZ[panel].t;b=pzBody(panel)}
  switch(panel){
  case 'credits':t='製作與授權';b=p('寄名　第一部・第一章試玩版\n靜態插圖為本專案以 AI 圖像工具製作，走廊影子、草圖與紅線以程式繪製。\n雨、敲門、開箱、碗筷、椅子、布料等為真人錄音，驚悚音效與其餘短音由程式合成。')+'<p><a href="https://commons.wikimedia.org/wiki/File:Rain_(1).ogg" target="_blank" rel="noopener">Rain (1)</a> · ezwa（pdsounds.org）· 公有領域</p>'+p('物件錄音：stephan、chocoholic、thore（pdsounds.org，經 Wikimedia Commons）· 公有領域。錄音均經剪輯並調整音量。');break
  case 'reset':t='重頭開始？';b=p('將覆蓋這個瀏覽器的第一章進度。')+btn('start','確認重玩','main')+btn('close','取消');break
  case 'menu':t='第三位客人';b=p(saved?'已自動儲存在此瀏覽器。':'此瀏覽器無法儲存進度。')+btn('mute',s.mute?'開啟聲音':'關閉聲音')+btn('guide',s.guide?'隱藏互動點':'標示可互動處')+btn('help','玩法')+btn('credits','製作與授權')+btn('home','回標題');break
  case 'help':t='屋內探索';b=p('點場景裡的物件調查。點下方地名移動，點對話往下讀。')+p('點一下道具拿在手上，再點要使用的地方。再點一次道具就能放下。右下角可以查看細節。')+p('有些道具可以組合。先點一件，再點另一件。')+p('找不到路時，試試「提示」，或在選單開啟互動點。');break
  case 'notes':t='以安的筆記';b='<div class="reading">'+(s.notes.map(p).join('')||p('雨一直下。記得把畫稿交出去。'))+'</div>';break
- case 'hint':t='想一想';const h=n===12&&s.flags.rice?['','把碗洗好','水槽裡還剩最後一只碗。','點廚房的水槽。']:steps[n];b=p(h[1])+h.slice(2,2+s.level).map(p).join('')+(s.level<h.length-2?btn('more',['給我一點方向','看具體做法','直接看答案'][s.level]):btn('guide',s.guide?'隱藏互動點':'標示可互動處'))+(n===20?btn('skiptest','跳過這題，繼續劇情 ›','skip'):'');break
+ case 'hint':t='想一想';const h=n===12&&s.flags.rice?['','把碗洗好','水槽裡還剩最後一只碗。','點廚房的水槽。']:tripHint()||steps[n];b=p(h[1])+h.slice(2,2+s.level).map(p).join('')+(s.level<h.length-2?btn('more',['給我一點方向','看具體做法','直接看答案'][s.level]):btn('guide',s.guide?'隱藏互動點':'標示可互動處'))+(n===20?btn('skiptest','跳過這題，繼續劇情 ›','skip'):'');break
  case 'inspect':t=items[s.sel][0];b='<span class="item big">'+art(items[s.sel][1])+'</span>'+p(items[s.sel][2]);break
- case 'memo':t='冰箱上的便條';b='<div class="memos"><p>一個人一杯米。\n再多就是稀飯了。　<i>舟</i></p><p>要帶便當，\n再加一杯。</p><p>明天早上吃蛋餅，\n<b>不帶便當！</b>　<i>安</i></p></div>';break
- case 'wind':t='纏住的扇軸';b=windArt()+p('七圈線疊在一起。從沒被壓住的那圈開始抽，抽錯了會彈回去。');break
+ case 'memo':t='冰箱上的便條';b='<div class="memos"><p>一個人一杯米。\n再多就是稀飯了。　<i>舟</i></p><p>這包是新米，\n水比米的刻度<b>少半格</b>。　<i>舟</i></p><p>要帶便當，\n再加一杯。</p><p>明天早上吃蛋餅，\n<b>不帶便當！</b>　<i>安</i></p></div>';break
+ case 'wind':t='纏住的扇軸';b=(s.x.tv?tvArt(s.x.tv):'')+windArt()+p('七圈線疊在一起。從沒被壓住的那圈開始抽，抽錯了會彈回去。');break
  case 'potin':t='電鍋內鍋';b=potArt()+p('內壁留著一圈飯漬，是剛煮好時的高度。一格，剛好盛一碗。')+p('鍋裡少了幾碗？')+row(btn('fewer','－'),'<strong>'+s.took+' 碗</strong>',btn('moref','＋'))+btn('tookok','記下來','main');break
  case 'board':t=boards[thinking()||'set'][0];b=boardArt(thinking()||'set');break
  case 'plan':t='陽台的桌椅';b=planArt()+row(btn('rub0','擦掉一張椅子'),btn('rub2',s.plan.small?'桌子畫回原樣':'把桌子畫小'),s.plan.small?btn('rub3','桌子轉向'):'')+btn('swing','開門試試','main');break
  case 'match':t='兩只碗底';b='<div class="pair"><figure>'+art('OBJ013')+'<figcaption>櫃子裡</figcaption></figure><figure><span style="transform:rotate('+s.rot*30+'deg)">'+art('OBJ013')+'</span><figcaption>聿舟手上</figcaption></figure></div>'+p('兩只碗底都有青魚。轉到同一個方向，才比得出來。')+row(btn('spin0','↺'),btn('spin1','↻'))+btn('fit','疊起來比對','main');break
- case 'cook':t='晚飯';b='<div class="pic cooker">'+art('CG019')+'</div>'+p('內鍋空著。今晚該煮幾杯？')+row(btn('less','－'),'<strong>'+cups+' 杯米</strong>',btn('plus','＋'))+btn('boil','加水，按下開關','main');break
+ case 'cook':t='晚飯';b=riceArt()+p('今晚該煮幾杯？水加到哪裡？便條上都有寫。')+row(btn('less','－'),'<strong>米 '+cups+' 杯</strong>',btn('plus','＋'))+row(btn('wless','－'),'<strong>水 '+s.x.water/2+' 格</strong>',btn('wplus','＋'))+btn('memo','看便條','quiet')+btn('boil','按下開關','main');break
  case 'test':t='再擺一次';b=btn('skiptest','跳過這題，繼續劇情 ›','skip')+'<div class="pic stage">'+layers(last?result(last):'BG001')+'</div>'
   +(tests.length<TRIES?
    row('<small>誰坐下</small>',...people.map((v,i)=>btn('who'+i,v,who===i?'selected':'',i&&!tests.length&&!s.flags.count)))
@@ -294,8 +310,16 @@ function boardArt(k){
  const b=s.board[k],rows=boards[k][1],seen=s.clues.filter(c=>k==='rice'?['warm','memo','pot','left','cold','chain'].includes(c):['two','line','cloth','chip','knot','bare'].includes(c))
  return p('把不可能的劃掉。每一個說法，配一條能推翻它的線索。')+rows.map((v,i)=>btn('row'+i,'<b>'+v[0]+'？</b><small>'+(b[i]?'不對。'+clues[b[i]]:'還沒辦法推翻')+'</small>','claim'+(s.row===i?' selected':''))).join('')+'<h3>手上的線索</h3><div class="chips">'+seen.map(c=>btn('clue_'+c,clues[c],b.includes(c)?'used':'')).join('')+'</div>'+btn('solve','這樣就說得通了','main')
 }
-function deduced(){s.r=2;play(`#CG025
-（以安伸手要關櫃門，又停下來。）
+function deduced(){s.r=2;play(`#X_shelf_bowl
+!bowl
+（她把櫃門推到剩一指寬。喀。裡頭有瓷器輕碰的聲音。）
+#CG037
+!dread
+（她又拉開。藍布深處，白色足圈露出半圈。一截斷掉的魚尾。）
+#X_shelf_bowl
+（她挪了半步，那裡又只有木板。）
+#CG025
+以安：你手上那個……先別放下。
 以安：你剛剛說要收哪一副？
 @134
 聿舟：……兩副都收掉。妳不要再碰了。
@@ -335,6 +359,72 @@ function served(){next('桌子畫小了一半，兩張椅子都留著，門也�
 #${T.three}
 （三碗飯都冒著煙。她伸手，想先把碗挪開。）`)
  s.notes.push('聿舟盛了兩碗飯。桌上有三副碗筷。')}
+// 樓梯間與騎樓：SPOT 是畫面上可以點的位置（中心 x、y、寬、高，百分比）
+const SPOT={plate:[19,41,13,6],shoes:[26,60,26,11],win:[47,41,29,30],floor:[68,34,12,7],map:[68,41,16,10],glass:[36,45,56,52]}
+const PLATE=()=>{const v=land();return '<text x="174" y="668" font-size="27" fill="#17130e">'+v.d+'</text><text x="609" y="568" font-size="46" fill="#d9cfae">'+v.f+'</text>'}
+const stairPic=k=>'BG011'+(LANDS[k].shoe?'+X_st_shoes':'')+(LANDS[k].sign?'+X_st_sign':'')+'+X_plate'+k
+for(let k=0;k<4;k++)GLYPH['X_plate'+k]=()=>{const old=s.x.land;s.x.land=k;const o=GLYPH.X_plate();s.x.land=old;return o}
+function look(i){const v=land();play([v.d===2?'（門牌尾數是 2。）':'（門牌尾數是 3。跟他們家一樣。）',v.shoe?'（大人和小孩的雨鞋，還有一袋空瓶。是回收阿姨家。）':'（兩雙拖鞋。她的那雙，鞋頭朝外。）',v.sign?'（早餐店的招牌跟窗戶一樣高，光直接照進來。）':'（早餐店的招牌在很下面，要低頭才看得到。）','（樓層牌寫著「'+v.f+'」。螺絲是鬆的。）'][i])}
+function tripHint(){const x=s.x
+ if(s.n===1&&!(isDone('basin')&&isDone('paper')))return ['','把漏水和畫紙弄好','書桌旁有兩件事：窗框在漏水，畫紙的膠帶也鬆了。','點窗戶和畫紙。題目裡也有「給我提示」。']
+ if(s.n===18&&s.light===7&&s.raise===3)return isDone('trace')?['','看清楚是哪一道','燈、窗、椅子都動過了。有一道影子從來沒有變。','點坐著的那道影子。']:['','比對兩張描圖','人會動，牆不會動。','按「比對描圖」，把門框和牆腳線疊在一起。']
+ if(s.n!==19||x.trip>4)return
+ return [['','離開這間屋子','鞋子穿好了。','點大門。'],['','找出真正的二樓','樓層牌不能信。','門牌、鞋架、窗外招牌，三樣都要對。二樓是回收阿姨家。','往下走到有雨鞋、招牌又跟窗戶一樣高的那一層，按「這裡是二樓」。'],['','找到往一樓的樓梯','牆上有一張逃生圖。','點牆上的圖，先轉正，再選樓梯。'],['','看清楚玻璃裡的街','玻璃會把左右反過來。','點騎樓的玻璃。'],['','看清楚玻璃裡的地上','地上的鞋印，比兩個人多。','點騎樓的玻璃，把不是他們的鞋印點出來。']][x.trip]
+}
+const solved={
+ basin(){s.notes.push('窗縫有兩個地方在進水。臉盆和水杯剛好接住。');play('（水滴叮地一聲，落進臉盆裡。）'+(isDone('paper')?'\n以安：好。去看看客廳那個聲音。':''))},
+ paper(){s.notes.push('桌上的膠帶痕，跟畫紙對上了。欄杆那一邊朝上。');play('（膠帶一條一條接上。畫的是陽台，欄杆在最上面。）'+(isDone('basin')?'\n以安：好。去看看客廳那個聲音。':''))},
+ mesh(){s.fan=4;s.inv=s.inv.filter(v=>v!==1);s.sel=0;play('!screw\n（掛鉤卡進去，下緣喀地壓平。網罩鎖好了，起子也收回箱子。插頭還在地上。）')},
+ bag(){next('聿舟回來了，提著兩杯一樣的飲料。他那袋差點被鄰居帶走。');play(`#CG012
+鄰居：哎呀，差一點。走了走了，車要跑了！
+（聿舟把袋子換回來。電梯門關上了。）
+#
+@110
+以安：你真的買兩杯一樣的？
+@130
+聿舟：一杯少冰。一杯等妳喝完第一杯，冰就剛好化掉了。
+@110
+以安：那你喝什麼？
+@130
+聿舟：湯吧。妳有留給我吧？
+@
+（以安接過袋子，掛在餐廳門旁的掛鉤上。聿舟去洗手。）
+以安：洗完來餐廳，幫我看一下草圖。`)},
+ trace(){s.notes.push('對齊牆角以後，只有坐著的那道影子，從頭到尾沒動過位置。');play('（門框對上了。牆腳也對上了。站著的影子換了長短，坐著的那道，一點都沒動。）\n以安：是哪一道，再看一次。')},
+ exit(){s.x.trip=3;s.r=7;s.notes.push('逃生圖轉正以後，只有右前方那段能走到一樓。');play(`#CG040
+（扶手摸到鐵片，接縫在掌心刮了一下。這次沒有再繞回來。）
+#BG012
+（騎樓下有人收雨傘。鐵捲門降了一半。以安聽見車聲，才把聿舟的手放開。）
+聿舟：出來了。
+以安：我們剛才到底在幾樓？
+（旁邊的玻璃，映著對街的招牌。）`)},
+ signs(){s.x.trip=4;s.notes.push('早餐店的招牌，對著二樓的窗戶。剛才那個「三樓」，其實是二樓。');play(`（鎖印、洗衣，最右邊是早餐店。早餐店的正對面，就是二樓那扇窗。）
+以安：所以剛才那個三樓，是二樓。
+#BG012
+（玻璃裡，兩排鞋印從樓梯口一路過來。她拿袖子擦去霧。）
+以安：……怎麼不只兩排？`)},
+ prints(){s.r=5;s.x.trip=5;s.notes.push('玻璃裡有第三排鞋印，停在聿舟背後。回頭看，地上只有兩排。');play(`#CG033
+!dread
+（第三排停在聿舟背後的柱腳。）
+#BG012
+（她回頭。地上只有兩排。）
+#CG033
+（玻璃映出聿舟低頭看著手機。通話鍵上是「媽」。）
+@119
+以安：別打了。我不敢帶它去她那裡。
+@136
+聿舟：那去哪？
+@120
+以安：回去。那副碗筷到底是跟著哪一個，我要親眼看。
+#BG004
+（沿原路回到三樓。她牽著他跨過門檻，沒讓他一個人留在外面。）
+@120
+以安：你站在我看得見的地方。我先坐。你不用進來。
+@137
+聿舟：妳一喊，我就過去。
+@120
+以安：好。`)}
+}
 function extra(flag,note,text){s.flags[flag]=true;s.notes.push('◇ '+note);play(text)}
 const talk1=[`#CG005
 （她要把碗往左挪。指尖一碰到碗壁就縮回來。）
@@ -364,7 +454,15 @@ function feel(i){
 以安：你上次用濕抹布端，燙到整鍋都放在地上。
 聿舟：……那我負責開路。
 （他拉開椅子，把隔熱墊擺到桌上。她轉身去廚房端湯。）`)}
- else{next('端湯回來再摸一次。左邊不燙，中間燙，右邊不燙。');play(`#${T.soup}
+ else{next('端湯回來再摸一次。左邊不燙，中間燙，右邊不燙。');play(`#CG035
+!odd
+（中間的飯面慢慢陷出兩道細溝。她湊近，飯粒又鬆開了。）
+#CG036
+（剛喝空的湯勺裡，躺著一截蔥。）
+以安：你又挑給我喔？
+聿舟・廚房：什麼？
+#${T.soup}
+（水聲還在。空椅的坐墊往下陷了一點。她扭頭，聿舟正拿毛巾擦手，從廚房回來。）
 @115
 以安：是不是底下墊了什麼？
 （她拿起自己面前的筷子。）`)}
@@ -402,10 +500,12 @@ function run(){
 }
 function act(a){
  if(a!=='talk'){warning='';fresh=-1}
+ if(a.startsWith('z_'))return pzAct(a)
+ if(/^look\d$/.test(a))return look(+a[4])
  const i=Number(a.slice(-1))
  if(/^pull\d$/.test(a)){
   if(stuck(i)){s.wind.pop();return fail('被別圈壓住了。一扯，剛才抽掉的那圈又縮了回去。')}
-  s.wind.push(i);sfx('thread')
+  s.wind.push(i);sfx('thread');s.x.tv=Math.max(s.x.tv,s.wind.length>=6?3:s.wind.length>=3?2:1)
   if(s.wind.length===LOOPS.length){panel='';s.fan=3;s.inv.push(2);s.notes.push('從扇軸上拆下一截暗紅棉線，兩頭都打了結。先收著。');play('（最後一圈鬆開了。棉線滑進她的手心。）\n以安：留著綁東西好了。')}
   return}
  if(/^row\d$/.test(a)){s.row=i;return}
@@ -424,7 +524,7 @@ function act(a){
  if(/^raise\d$/.test(a)){
   if(s.light&1){play('（頂燈底下，影子全縮在腳邊。手抬起來也看不出是誰。）');return}
   const had=s.raise;s.raise|=1<<i
-  play('#'+hall(i?'_y':'_a')+(i?'\n以安：你把手舉起來。\n（中間那道影子舉起了手。）':'\n（她抬了一下手。左邊那道影子也抬手。）'))
+  play('#'+hall(i?'_y':'_a')+(i?'\n以安：你把手舉起來。\n（中間那道影子把手抬到耳邊，小指微微彎著。）':'\n（她抬了一下手。左邊那道影子也抬手。）'))
   if(had!==3&&s.raise===3){s.notes.push('左邊的影子是我，中間的是聿舟。坐著的那道，誰抬手它都不動。');play(`#${hall()}
 （椅子上的那一個沒動。）
 @117
@@ -433,7 +533,10 @@ function act(a){
 （聿舟往她身前挪了半步。）
 聿舟：妳退後一點。`)}
   return}
- if(/^go\d$/.test(a)){s.r=i;view=''
+ if(/^go\d$/.test(a)){
+  if(s.n===1&&s.r===3&&!(isDone('basin')&&isDone('paper'))){play('以安：先等一下。水都要滴到畫稿上了。');return}
+  if(s.n===19&&s.x.trip<5&&i===0){play('（她的鞋還沒穿好。大門就在旁邊。）');return}
+  s.r=i;view=''
   if(i===1&&(s.n===5||s.n===19))return act('table')
   if(i===1&&s.n===23)return act('door2')
   if(s.n===4&&!s.flags['k'+i]&&(i===0||i===5)){s.flags['k'+i]=1;play(i?'!knock\n（敲門聲就在門板後面。）':'!knock\n（玄關的門又響了兩下。）\n以安：來了來了。')}
@@ -483,7 +586,10 @@ function act(a){
 !click
 （隔了幾秒，又一聲。）
 @112
-以安：你也挑今天要交稿的時候。`)}
+以安：你也挑今天要交稿的時候。
+@
+（水滴打在桌角。臉盆沒接準，畫紙的膠帶也鬆了一邊。）
+以安：先顧這邊。`)}
   else if(s.n===14)extra('mom','媽沒問飯的事，只叫我在臉盆底下墊條毛巾。',`@110
 以安：媽，妳以前有沒有不小心多擺一副碗筷？
 媽・電話：怎麼了？妳現在一個人嗎？
@@ -512,7 +618,7 @@ function act(a){
   if(s.sel!==1){play(s.inv.includes(1)?'（起子還在旁邊，沒拿在手上。）':'（網罩底下有一顆十字螺絲。徒手轉不動。）');break}
   s.fan=2;s.sel=0;play('#CG017\n!screw\n（軸心繞著一小截暗紅棉線，兩頭都打了結。）\n以安：你從哪裡捲來的？');break
  case 'thread':panel='wind';break
- case 'lock':s.fan=4;s.inv=s.inv.filter(v=>v!==1);s.sel=0;play('!screw\n（網罩鎖好了，起子也收回箱子。插頭還在地上。）');break
+ case 'lock':panel='mesh';break
  case 'plug':
   if(!s.fan){s.fan=1;play('!plug\n（插頭拔掉了。扇葉慢慢停下來。）');break}
   s.fan=5;next('取下棉線、裝回網罩。轉到最左邊還是會響。聿舟說星期六修。')
@@ -557,8 +663,11 @@ function act(a){
   panel='cook';break
  case 'less':s.cups=Math.max(0,s.cups-1);break
  case 'plus':s.cups=Math.min(5,s.cups+1);sfx('rice');break
+ case 'wless':s.x.water=Math.max(0,s.x.water-1);break
+ case 'wplus':s.x.water=Math.min(8,s.x.water+1);break
  case 'boil':
-  if(s.cups!==2)return fail('再算一下。今晚就兩個人。')
+  if(s.cups!==2)return fail('米再算一下。今晚就兩個人，明天不帶便當。')
+  if(s.x.water!==3)return fail(s.x.water>3?'水太多了，會變稀飯。倒掉一點。':'水太少了，飯心會硬硬的。')
   next('電鍋裡煮了兩杯米，兩人份。');play(`#CG032
 !cook
 以安：兩杯。明天早上吃蛋餅。
@@ -575,24 +684,14 @@ function act(a){
 （叩、叩。玄關有人在敲門。）
 聿舟・門外：以安，我兩手都拿著飲料。幫我開一下門。
 以安：等一下，我去開。`);break
- case 'door':next('聿舟回來了，提著兩杯一樣的飲料。');play(`#CG012
+ case 'door':if(s.flags.bag){panel='bag';break}s.flags.bag=1;panel='bag';play(`#CG012
 鄰居：阿舟！電梯幫我按一下！回收車要走了！
 （聿舟把兩杯飲料換到右手，伸長左手。）
 聿舟：有有有。阿姨，袋子底下破了。
 鄰居：哎喲，難怪越提越輕！
 （他用鞋尖把一只空瓶撥回電梯裡。）
-#
-@110
-以安：你真的買兩杯一樣的？
-@130
-聿舟：一杯少冰。一杯等妳喝完第一杯，冰就剛好化掉了。
-@110
-以安：那你喝什麼？
-@130
-聿舟：湯吧。妳有留給我吧？
-@
-（以安接過袋子，掛在餐廳門旁的掛鉤上。聿舟去洗手。）
-以安：洗完來餐廳，幫我看一下草圖。`);break
+鄰居：等等，你手上那袋是不是我家的？店員全掛在同一支鉤子上。
+以安：我看看。`);break
  case 'table':
   if(s.n===5){panel='plan';if(s.flags.plan)break;s.flags.plan=1;play(`#SK1
 （聿舟擦著手回來，看見桌上的草圖。）
@@ -604,12 +703,13 @@ function act(a){
    if(s.sel!==6){play('（湯還端在手上。先點物品欄裡的湯鍋，再點餐桌放下。）');break}
    s.inv=s.inv.filter(v=>v!==6);next();play(`#${T.soup}
 !put
-（湯端上來了。聿舟把鍋裡僅有的一小截蔥，撈進她的湯勺。）
+（湯端上來了。聿舟把浮在自己碗裡的一截蔥撈給她。她一口喝掉。）
+（湯裡還有幾截。他去廚房沖掉手上的湯汁。）
 （左右兩碗的白煙都散了。中間那縷還在。）
 以安：……怎麼只剩那碗在冒煙？`)}
   else if(s.n===19){next();panel='test';play(`#${T.next}
-（桌上的菜一口都沒動。兩個人誰也沒提吃飯的事，把菜收進了冰箱。）
-（聿舟在水槽邊停了一下，洗好那只新出現的碗，放到瀝水架。）
+（他們沒再吃。兩人把菜收進冰箱。）
+（聿舟把水槽裡那只碗洗好，放到瀝水架。）
 #CG027
 （以安擺好兩副碗筷，把椅子拉開。聿舟站在門框外，手搭著門邊。）`)}
   else if(s.n===20)panel='test'
@@ -751,6 +851,16 @@ function act(a){
  case 'shadow':
   if(s.raise!==3){play('（三道影子。要先弄清楚，哪兩道是他們自己的。）');break}
   if(s.light!==7){play('（它還坐在那裡。會不會是燈、車光，還是椅子的影子？）');break}
+  if(!isDone('trace')){panel='trace';break}
+  if(!s.x.mimic){s.x.mimic=1;s.notes.push('我們都放下手以後，坐著的影子照著聿舟的樣子，把手抬到耳邊。');play('#'+hall()+`
+!dread
+（兩人都已經放下手。坐著的影子慢了半拍，照著聿舟剛才的樣子，把手抬到耳邊。連微彎的小指都一樣。）
+@117
+以安：你把手放下。
+@135
+聿舟：……妳現在抓著的就是我的手。
+#${hall()}
+（她低頭。兩隻手都在她眼前。牆上那隻手還懸著。）`);break}
   const top='X_hall_top+X_pair_short+X_curtain+'
   next('換了燈，拉上窗簾，搬走椅子。第三道影子還在。它站起來的時候，腳沒有碰到地。');s.r=5
   play(`#${top}X_stand
@@ -791,14 +901,33 @@ function act(a){
 以安：我也不想。
 以安：可是你要我現在打電話跟我媽說什麼？我把你留在這裡，自己回去？
 #BG004
-（樓梯間的感應燈熄了。她摸到他的手，把他牽回門裡。）
+（她穿好鞋，一把牽住他。）
 @120
-以安：我要弄清楚它為什麼會多出來。回餐桌，再擺一次。
-以安：你站在我看得見的地方。我先坐。你不用進來。
-@137
-聿舟：妳一喊，我就過去。
-@120
-以安：好。`);break
+以安：先下樓。`);break
+ case 'notit':play('（這兩道，跟著燈縮到腳邊去了。是他們自己的影子。）');break
+ case 'out':s.r=6;s.x.trip=1;s.x.land=0;play(`#CG040
+（樓梯間沒有別人。她牽著他，一階一階往下走。）
+#${stairPic(0)}
+以安：這裡是三樓，窗外早餐店的招牌在腳底下。
+聿舟：每下一層，招牌就會高一點。
+#${stairPic(1)}
+（二樓。門口是回收阿姨家的雨鞋和瓶子。）
+#${stairPic(2)}
+!dread
+（再往下走一層。牆上又是三樓。連管理費通知缺的那一角都一樣。）
+聿舟：別看那個。看窗外。
+（早餐店的招牌，剛才還在腳底下，現在正照著她的臉。）
+以安：……樓層牌不能信。
+〔操作〕上下走走看。門牌、鞋架、窗外的招牌都要對得上，才是真正的二樓。`);break
+ case 'up':case 'down':s.x.land=(s.x.land+(a==='up'?3:1))%4;sfx('step');break
+ case 'real2':{const v=land()
+  if(v.d!==2)return play('（門牌是 3 號，鞋架上是他們家的拖鞋。這不是二樓。）')
+  if(!v.sign)return play('（雨鞋和瓶子都對。可是窗外的招牌還在腳底下。二樓看出去，不會這麼低。）')
+  s.x.trip=2;s.notes.push('樓層牌會騙人。門牌、鞋架、窗外招牌的高度，三樣都對的才是二樓。');play(`#${stairPic(3)}
+（門牌是 2 號。門口是雨鞋。招牌就在眼前。牆上的樓層牌，還是寫著三樓。）
+以安：這裡才是二樓。
+聿舟：往下呢？左後方、右前方、右後方，都有樓梯。
+（缺角的管理費通知底下，壓著一張逃生圖。被人貼歪了。）`);break}
  case 'run':run();break
  case 'again':s.tests=[];s.last=null;s.notes=s.notes.filter(v=>!FACTS.some(f=>f[1]===v));sfx('put');break
  case 'skiptest':if(s.n===20)act('person');break
@@ -852,14 +981,27 @@ function act(a){
 聿舟：再給我一點時間。
 （他伸手按住桌緣。）
 聿舟：她什麼都不知道。
+!stick
+（他把手邊的木筷磕齊。喀。又輕輕磕了一次。）
+（他把兩手都擱到膝上。）
+#CG038a
+（對面那雙筷子，一長一短。）
+#CG038b
+!stick
+（長的那根往回退了一截。喀。停了一下，又退了一點。）
+#CG028
+（聿舟連眼睛都沒抬。）
 #CG028+TH3
 （空椅前面的桌上，有一小截紅紅的東西。）`);break
  case 'step':next();play(`#CG029
 !bag
 （腳下一聲脆響。掛在門邊的飲料袋不知什麼時候掉了下來。）
+#CG028+X_turned
+!odd
+（空椅後面那道影子，先轉過頭。）
 #CG030
 !turn
-（他回過頭。）
+（隔了一拍，聿舟才回頭。）
 #BLACK
 !cut
 （他一直都知道。）`);break
