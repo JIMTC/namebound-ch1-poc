@@ -195,7 +195,7 @@ function modal(){
  case 'menu':t='第三位客人';b=p(saved?'已自動儲存在此瀏覽器。':'此瀏覽器無法儲存進度。')+btn('mute',s.mute?'開啟聲音':'關閉聲音')+btn('guide',s.guide?'隱藏互動點':'標示可互動處')+btn('help','玩法')+btn('credits','製作與授權')+btn('home','回標題');break
  case 'help':t='屋內探索';b=p('點場景裡的物件調查。點下方地名移動，點對話往下讀。')+p('點一下道具拿在手上，再點要使用的地方。再點一次道具就能放下。右下角可以查看細節。')+p('找不到路時，試試「提示」，或在選單開啟互動點。');break
  case 'notes':t='以安的筆記';b='<div class="reading">'+(s.notes.map(p).join('')||p('雨一直下。記得把畫稿交出去。'))+'</div>';break
- case 'hint':t='想一想';const h=n===12&&s.flags.rice?['','把碗洗好','水槽裡還剩最後一只碗。','點廚房的水槽。']:steps[n];b=p(h[1])+h.slice(2,2+s.level).map(p).join('')+(s.level<h.length-2?btn('more',['給我一點方向','看具體做法','直接看答案'][s.level]):btn('guide',s.guide?'隱藏互動點':'標示可互動處'));break
+ case 'hint':t='想一想';const h=n===12&&s.flags.rice?['','把碗洗好','水槽裡還剩最後一只碗。','點廚房的水槽。']:steps[n];b=p(h[1])+h.slice(2,2+s.level).map(p).join('')+(s.level<h.length-2?btn('more',['給我一點方向','看具體做法','直接看答案'][s.level]):btn('guide',s.guide?'隱藏互動點':'標示可互動處'))+(n===20?btn('skiptest','跳過這題，繼續劇情 ›','skip'):'');break
  case 'inspect':t=items[s.sel][0];b='<span class="item big">'+art(items[s.sel][1])+'</span>'+p(items[s.sel][2]);break
  case 'memo':t='冰箱上的便條';b='<div class="memos"><p>一個人一杯米。\n再多就是稀飯了。　<i>舟</i></p><p>要帶便當，\n再加一杯。</p><p>明天早上吃蛋餅，\n<b>不帶便當！</b>　<i>安</i></p></div>';break
  case 'wind':t='纏住的扇軸';b=windArt()+p('七圈線疊在一起。從沒被壓住的那圈開始抽，抽錯了會彈回去。');break
@@ -204,7 +204,7 @@ function modal(){
  case 'plan':t='陽台的桌椅';b=planArt()+row(btn('rub0','擦掉一張椅子'),btn('rub2',s.plan.small?'桌子畫回原樣':'把桌子畫小'),s.plan.small?btn('rub3','桌子轉向'):'')+btn('swing','開門試試','main');break
  case 'match':t='兩只碗底';b='<div class="pair"><figure>'+art('OBJ013')+'<figcaption>櫃子裡</figcaption></figure><figure><span style="transform:rotate('+s.rot*30+'deg)">'+art('OBJ013')+'</span><figcaption>聿舟手上</figcaption></figure></div>'+p('兩只碗底都有青魚。轉到同一個方向，才比得出來。')+row(btn('spin0','↺'),btn('spin1','↻'))+btn('fit','疊起來比對','main');break
  case 'cook':t='晚飯';b='<div class="pic cooker">'+art('CG019')+'</div>'+p('內鍋空著。今晚該煮幾杯？')+row(btn('less','－'),'<strong>'+cups+' 杯米</strong>',btn('plus','＋'))+btn('boil','加水，按下開關','main');break
- case 'test':t='再擺一次';b='<div class="pic stage">'+layers(last?result(last):'BG001')+'</div>'
+ case 'test':t='再擺一次';b=btn('skiptest','跳過這題，繼續劇情 ›','skip')+'<div class="pic stage">'+layers(last?result(last):'BG001')+'</div>'
   +row('<small>誰坐下</small>',...people.map((v,i)=>btn('who'+i,v,who===i?'selected':'',i&&!tests.length)))
   +row('<small>座位</small>',...seats.map((v,i)=>btn('seat'+i,v,seat===i?'selected':'')))
   +row('<small>餐具</small>',...sets.map((v,i)=>btn('set'+i,v,set===i?'selected':'')))
@@ -784,6 +784,7 @@ function act(a){
 @120
 以安：好。`);break
  case 'run':run();break
+ case 'skiptest':if(s.n===20)act('person');break
  case 'person':
   next('在家裡試過的兩個位置、兩種碗，只要坐下的是聿舟，就會多一副。');play(`@120
 以安：在家裡，剛才試過的兩個位置……只要坐下來的是你，就會多一副。

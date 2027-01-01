@@ -128,3 +128,5 @@ a{color:var(--gold)}
 @keyframes mark{from{transform:scale(.4);opacity:1}to{transform:scale(1.5);opacity:0}}
 header button[data-do=hint]{animation:nudge 1.6s ease-in-out 25s infinite} /* 停 25 秒沒動作，提示鈕會亮 */
 @keyframes nudge{50%{color:#fff;background:#8a2e1d}}
+
+.card .skip{margin:0 0 10px;border-color:#e6bc82;color:#ffe3b4}
