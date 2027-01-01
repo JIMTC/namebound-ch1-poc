@@ -35,7 +35,7 @@ function riceArt(){const {water}=zx(),y=v=>178-v*34
 const ORDERS=[['聿舟','528','少冰＋正常冰'],['回收阿姨','582','少冰＋少冰'],['五樓學生','285','去冰＋正常冰'],['四樓伯伯','825','少冰＋正常冰']]
 const BAGS=[['甲','▒▒5','鞋櫃上'],['乙','5▒▒','聿舟手上'],['丙','▒8▒','鞋櫃上'],['丁','▒2▒','阿姨手上']]
 const bags=()=>zx().bags||=[-1,-1,-1,-1]
-function bagArt(i,clear=i===2&&RM().wiped){const cup=(x,ice)=>'<path d="M'+x+' 62h24l-3 44h-18z" fill="#c98b4a"/><path d="M'+(x-2)+' 58h28v5h-28z" fill="#ece5d2"/>'+Array.from({length:ice},(_,k)=>'<rect x="'+(x+4+k%2*9)+'" y="'+(66+(k>>1)*10)+'" width="7" height="7" fill="#e6f1f0" opacity=".9" transform="rotate(12 '+(x+8)+' 70)"/>').join('')
+function bagArt(i,clear=i===2&&RM().wiped){const cup=(x,ice)=>'<path d="M'+x+' 62h24l-3 44h-18z" fill="#c98b4a"/><path d="M'+(x-2)+' 58h28v5h-28z" fill="#ece5d2"/>'+Array.from({length:ice},(_,k)=>'<rect x="'+(x+4+k%2*9)+'" y="'+(66+(k>>1)*10)+'" width="9" height="9" rx="1.5" fill="#f4fcfd" stroke="#5f8f9c" stroke-width="1" transform="rotate(12 '+(x+8)+' 70)"/>').join('')
  return '<svg viewBox="0 0 120 124"><path d="M42 42q-4-32 18-32t18 32" fill="none" stroke="#bfc9c5" stroke-width="5"/><path d="M20 40h80l7 76H13z" fill="#aebbb7" opacity=".42" stroke="#dbe4e0" stroke-width="2"/>'+cup(32,clear?0:3)+cup(65,clear?6:3)+(clear?'':'<path d="M20 52h80l5 62H15z" fill="#c3cecb" opacity=".9"/><path d="M34 60v20M52 56v32M72 62v24M90 58v18" stroke="#eef5f3" stroke-width="2" opacity=".6"/>')+'<rect x="30" y="'+(i===2?28:74)+'" width="60" height="24" fill="#f3ead0"/><text x="60" y="'+(i===2?46:92)+'" text-anchor="middle" font-size="19" fill="#2a211a">'+BAGS[i][1]+'</text></svg>'}
 // 客廳：電扇網罩
 function meshArt(){const r=zx().mesh
@@ -69,9 +69,8 @@ const PZ={
    if(v[0])return fail('膠帶接不上。窗格的影子也跟紙上的線錯開了。')
    solve('paper')}},
  bag:{t:'四袋飲料',hints:['先別急著找聿舟的。每個號碼，都寫下它可能是哪幾張訂單。','只有丙袋看得到裡面：一杯沒有冰塊，一杯冰塊很多。丙袋可能是 582 或 285，哪張訂單是這樣？','丙是 285。所以甲只能是 825，丁只能是 528，乙就是 582。'],
-  body:()=>'<div class="memos"><p>'+ORDERS.map(v=>'<b>'+v[1]+'</b>　'+v[0]+'　'+v[2]).join('\n')+'</p></div>'+p('店員把四袋掛在同一支鉤子上，號碼被雨淋糊了。把每一袋對回訂單，才知道誰拿錯。')+'<div class="bags">'+BAGS.map((v,i)=>'<div>'+bagArt(i)+'<small>'+v[0]+'　'+v[2]+'</small>'+zb('bag',i,bags()[i]<0?'哪一張？':ORDERS[bags()[i]][1]+' '+ORDERS[bags()[i]][0],bags()[i]<0?'':'selected')+'</div>').join('')+'</div>'+p(RM().wiped?'點按鈕換訂單。只有丙袋看得到裡面。':'袋子上都是水氣，看不到裡面。要拿乾的東西擦一擦。')+zb('bag','ok','就這樣分','main'),
-  act(a){const b=bags();if(a!=='ok'){b[a]=(b[a]+2)%5-1;return sfx('put')}
-   if(!RM().wiped)return fail('號碼糊掉了，冰塊也看不到。先把袋子擦乾。')
+  body:()=>'<div class="memos"><p>'+ORDERS.map(v=>'<b>'+v[1]+'</b>　'+v[0]+'　'+v[2]).join('\n')+'</p></div>'+p('店員把四袋掛在同一支鉤子上，號碼被雨淋糊了。把每一袋對回訂單，才知道誰拿錯。')+'<div class="bags">'+BAGS.map((v,i)=>'<div>'+bagArt(i)+'<small>'+v[0]+'　'+v[2]+'</small>'+(!RM().wiped?'':zb('bag',i,bags()[i]<0?'哪一張？':ORDERS[bags()[i]][1]+' '+ORDERS[bags()[i]][0],bags()[i]<0?'':'selected'))+'</div>').join('')+'</div>'+(RM().wiped?p('點按鈕換訂單。只有丙袋看得到裡面。')+zb('bag','ok','就這樣分','main'):p('袋子上都是水氣，看不到冰塊。要先拿乾的東西擦一擦。')+btn('close',has(20)?'拿擦手巾來擦':'先找東西擦','main')),
+  act(a){if(!RM().wiped)return;const b=bags();if(a!=='ok'){b[a]=(b[a]+2)%5-1;return sfx('put')}
    if(b.includes(-1))return fail('還有袋子沒對到訂單。')
    if(new Set(b).size<4)return fail('有兩袋寫了同一張訂單。一張訂單只有一袋。')
    const off=b.findIndex((v,i)=>[...BAGS[i][1]].some((c,k)=>c!=='▒'&&c!==ORDERS[v][1][k]));if(off>=0)return fail(BAGS[off][0]+'袋露出來的數字，跟 '+ORDERS[b[off]][1]+' 對不起來。')
@@ -94,7 +93,8 @@ const PZ={
    if(a!=='p1')return fail('鞋印沒有走到那根柱子。');solve('prints')}}
 }
 function pzAct(a){const [,id,v]=a.split('_');if(!PZ[id]||isDone(id))return
- if(v==='help'){const h=zx().h,n=h[id]||0;h[id]=Math.min(n+1,PZ[id].hints.length);if(n<PZ[id].hints.length)s.tips++;warning=PZ[id].hints[h[id]-1];return}
+ if(v==='help'){if(id==='bag'&&!RM().wiped){warning=has(20)?'先點物品欄裡的擦手巾，再點大門，把袋子擦乾。':'玄關右邊的牆上，掛著一條擦手巾。';return}
+  const h=zx().h,n=h[id]||0;h[id]=Math.min(n+1,PZ[id].hints.length);if(n<PZ[id].hints.length)s.tips++;warning=PZ[id].hints[h[id]-1];return}
  PZ[id].act(v)}
 const pzBody=id=>PZ[id].body()+zb(id,'help','給我提示','quiet')
 function solve(id){if(isDone(id))return;zx().done.push(id);panel='';sfx('stick');solved[id]?.()}
