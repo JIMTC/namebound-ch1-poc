@@ -120,7 +120,10 @@ a{color:var(--gold)}
 .potpic svg{display:block;width:100%;max-height:30vh}
 .card .claim{text-align:left;line-height:1.5}.claim b,.claim small{display:block}.claim small{letter-spacing:0;font-size:13px;color:#c9bda6;margin-top:2px}
 .chips button{text-align:left;font-size:14px;padding:8px 10px;margin-top:5px}.chips .used{opacity:.5}
-.card .rec{font-size:14px;padding:8px}
+.card .rec{scroll-margin:14px;font-size:14px;padding:8px}
+.card .rec.fresh{border-color:#e6bc82;animation:fresh 1.6s ease-out}.card .rec.fresh::before{content:'剛記下';margin-right:8px;padding:1px 6px;background:#9a2f27;color:#fff;font-size:12px}
+.card .rec.known::before{content:'已記過';background:#6b5030}
+@keyframes fresh{from{background:#9a6a35}}
 .mark{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border:2px solid #ffdf9e;border-radius:50%;animation:mark 1.8s ease-out infinite}
 @keyframes mark{from{transform:scale(.4);opacity:1}to{transform:scale(1.5);opacity:0}}
 header button[data-do=hint]{animation:nudge 1.6s ease-in-out 25s infinite} /* 停 25 秒沒動作，提示鈕會亮 */

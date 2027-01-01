@@ -177,6 +177,7 @@ function render(){
 }
 const loaded={}
 function load(k){if(k&&k!=='BLACK'&&!k.startsWith('SK')&&!GLYPH[k]&&!loaded[k]){loaded[k]=new Image;loaded[k].src=src(k)}}
+let fresh=-1 // 剛寫下的那筆紀錄
 const same=(a,b,...k)=>k.every(v=>a[v]===b[v])
 const pair=(f)=>s.tests.find(a=>s.tests.some(b=>f(a,b)))
 const byWho=()=>pair((a,b)=>same(a,b,'seat','set')&&a.who!==b.who)
@@ -207,8 +208,9 @@ function modal(){
   +row('<small>誰坐下</small>',...people.map((v,i)=>btn('who'+i,v,who===i?'selected':'',i&&!tests.length)))
   +row('<small>座位</small>',...seats.map((v,i)=>btn('seat'+i,v,seat===i?'selected':'')))
   +row('<small>餐具</small>',...sets.map((v,i)=>btn('set'+i,v,set===i?'selected':'')))
+  +p(tests.some(v=>same(v,{who,seat,set},'who','seat','set'))?'這種擺法試過了。換一樣再試。':'還沒試過這種擺法。按下面開始，才會記下來。')
   +btn('run','清空桌面，擺兩副，數到十','main')
-  +(tests.length?'<h3>紀錄</h3>':'')+tests.map((o,i)=>btn('rec'+i,people[o.who]+'　'+seats[o.seat]+'　'+sets[o.set]+'　／　<b>'+(o.who?'三副':'兩副')+'</b>','rec'+(s.pair.includes(i)?' selected':''))).join('')
+  +(tests.length?'<h3>紀錄　'+tests.length+' 筆（新的在上面）</h3>':'')+tests.map((o,i)=>btn('rec'+i,people[o.who]+'　'+seats[o.seat]+'　'+sets[o.set]+'　／　<b>'+(o.who?'三副':'兩副')+'</b>','rec'+(s.pair.includes(i)?' selected':'')+(fresh===i?' fresh'+(warning?' known':''):''))).reverse().join('')
   if(tests.length>1)b+=p(compare())+[['prove0','聿舟換座位，照樣多一副'],['prove1','聿舟換餐具，照樣多一副'],['prove2','換成聿舟坐，就多一副']].map(([k,v],i)=>btn(k,(s.proof&1<<i?'✓ ':'')+v,s.proof&1<<i?'selected':'')).join('')
   break
  case 'end':t='第一章　完';b=p('第三位客人')+p('查看提示 '+s.tips+' 次\n額外發現 '+s.notes.filter(x=>x.startsWith('◇')).length+' 則')+btn('review','回看筆記')+btn('home','回標題')+btn('reset','重新試玩');break
@@ -361,7 +363,9 @@ function prove(k){
 function run(){
  const {who,seat,set}=s,o={who,seat,set},pic='#'+result(o)+'\n',f=s.flags,had=[byWho(),bySeat(),bySet()]
  s.last=o;sfx(who?'odd':'put')
- if(!s.tests.some(v=>same(v,o,'who','seat','set')))s.tests.push(o)
+ fresh=s.tests.findIndex(v=>same(v,o,'who','seat','set'))
+ if(fresh>=0){warning='這種擺法已經記過了，結果一樣。換人、座位或餐具再試。';return}
+ fresh=s.tests.push(o)-1
  if(s.tests.length===1&&!f.count){f.count=1;play(pic+`（以安坐下。聿舟站在門框外，手搭著門邊。）
 以安：十下。你幫我數。
 聿舟：一、二……
@@ -381,6 +385,7 @@ function run(){
 }
 function act(a){
  warning=''
+ if(a!=='talk')fresh=-1
  const i=Number(a.slice(-1))
  if(/^pull\d$/.test(a)){
   if(stuck(i)){s.wind.pop();return fail('被別圈壓住了。一扯，剛才抽掉的那圈又縮了回去。')}
@@ -850,8 +855,9 @@ game.addEventListener('click',e=>{
  const was=panel,top=document.querySelector('.card')?.scrollTop||0
  wake();act(el.dataset.do);render();ambience()
  if(panel&&panel===was){
-  const card=document.querySelector('.card'),note=card.querySelector('.warn'),hit=card.querySelector('[data-do="'+el.dataset.do+'"]')
+  const card=document.querySelector('.card'),note=card.querySelector('.warn'),hit=card.querySelector('.fresh')||card.querySelector('[data-do="'+el.dataset.do+'"]')
   card.scrollTop=top
+  if(fresh>=0)hit?.scrollIntoView({block:'nearest'})
   // 提示出現在下緣時，別蓋住剛按的按鈕
   if(note&&hit)card.scrollTop+=Math.max(0,hit.getBoundingClientRect().bottom+12-note.getBoundingClientRect().top)
  }
