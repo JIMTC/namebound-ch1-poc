@@ -101,10 +101,14 @@ a{color:var(--gold)}
 .plan svg{position:absolute;left:8px;bottom:8px;width:calc(50% - 8px);height:calc(66.6% - 8px);fill:none;stroke:#4a443d;pointer-events:none}
 .pair{display:flex;gap:10px;overflow:hidden}.pair figure{overflow:hidden}.pair figure{flex:1;margin:0;text-align:center}.pair img{width:100%;display:block}.pair span{display:block;transition:transform .25s}.pair figcaption{font-size:14px;color:#d9bf94;margin-top:4px}
 .still.turn{animation:turn .45s cubic-bezier(.2,.9,.3,1) forwards;transform-origin:84% 42%}
-.still.rise{animation:rise 3s ease-out;transform-origin:58% 42%}
+.specter{overflow:visible;filter:blur(1.35px);opacity:.86}
+.specter.upright{filter:blur(.85px);opacity:.94}
+.shadow-playing .line:not(.hush){visibility:hidden}
+.still.rise{transform-origin:56% 44%}
+.still.rise:after{content:"";position:absolute;inset:-5%;background:radial-gradient(ellipse 44% 39% at 55% 44%,transparent 13%,#0b080530 43%,#040506fa 100%);opacity:var(--gloom,0);pointer-events:none}
+.still.rise .reach{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible;transform-origin:57% 39%;filter:blur(1px)}
 .still.grab{animation:grab .3s ease-out}
 @keyframes turn{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(2.1)}}
-@keyframes rise{0%{transform:translateX(-50%) scale(1)}100%{transform:translateX(-50%) scale(1.22)}}
 @keyframes grab{0%{transform:translateX(-50%) scale(1.07)}40%{transform:translateX(-51%) scale(1.03)}100%{transform:translateX(-50%) scale(1)}}
 @media(prefers-reduced-motion:reduce){.still{animation-duration:.01s!important}}
 /* 推理與較難的謎題 */

@@ -36,6 +36,11 @@ const BOWLS='BG001+OBJ003+OBJ004+OBJ001+OBJ002'
 const T={two:'BG001+OBJ004+OBJ001+OBJ002+FX001+FX003',three:BOWLS+'+FX001+FX002+FX003',soup:BOWLS+'+OBJ005+FX002',done:'BG001+OBJ003+OBJ008',next:'BG001+X_next+OBJ001+OBJ002'}
 let s,home=true,panel='',view='',warning='',saved=true
 try{s=JSON.parse(localStorage.getItem(key))}catch{saved=false}
+// The cabinet plates now include the cloth, chopsticks and knot. Retire queued overlays in old saves.
+for(const line of s?.q||[]){
+ if(line[2]==='BG008+X_shelf_bowl+TH1')line[2]='X_shelf_bowl'
+ if(line[2]==='CG025+TH2')line[2]='CG025'
+}
 if(s&&!s.four){s.tests=[];s.last=null;s.four=1} // 舊存檔：換座位改成四次，從頭試
 const people=[A,Y],seats=['靠窗','靠門'],sets=['白瓷碗','淺褐陶碗'],sides=['左邊的碗','中間的碗','右邊的碗']
 
@@ -88,11 +93,15 @@ function start(){
 const btn=(id,label,cl='',off)=>'<button data-do="'+id+'" class="'+cl+'"'+(off?' disabled':'')+'>'+label+'</button>'
 const row=(...a)=>'<div class="row">'+a.join('')+'</div>'
 const p=t=>'<p>'+t+'</p>'
-const GLYPH={SOUP:()=>'<svg viewBox="445 875 195 195"><image href="'+src('OBJ005')+'" width="900" height="1600"/></svg>',STK:()=>sticks(),STR:()=>sticks(1),TH1:()=>thread(47,35.3,1.5,18),TH2:()=>thread(50,28.6,1.5,4),TH3:()=>thread(60,44.6,1.15,-4,1),THR:()=>'<svg viewBox="0 0 100 100" fill="none" stroke="#cf473c" stroke-width="5" stroke-linecap="round"><ellipse cx="44" cy="44" rx="26" ry="20"/><ellipse cx="56" cy="54" rx="25" ry="20" stroke="#a8322b"/><path d="M20 52q-8 16 2 30M80 46q12-10 8-26"/><circle cx="22" cy="83" r="3"/><circle cx="88" cy="19" r="3"/></svg>'}
+const GLYPH={SOUP:()=>'<svg viewBox="445 875 195 195"><image href="'+src('OBJ005')+'" width="900" height="1600"/></svg>',STK:()=>sticks(),STR:()=>sticks(1),TH3:()=>thread(60,44.6,1.15,-4,1),THR:()=>'<svg viewBox="0 0 100 100" fill="none" stroke="#cf473c" stroke-width="5" stroke-linecap="round"><ellipse cx="44" cy="44" rx="26" ry="20"/><ellipse cx="56" cy="54" rx="25" ry="20" stroke="#a8322b"/><path d="M20 52q-8 16 2 30M80 46q12-10 8-26"/><circle cx="22" cy="83" r="3"/><circle cx="88" cy="19" r="3"/></svg>'}
 const sticks=m=>'<svg viewBox="0 0 100 100"><g stroke-linecap="round" stroke-width="5"><path d="M16 82 78 12M28 88 88 20" stroke="#1d100a" stroke-width="7"/><path d="M16 82 78 12M28 88 88 20" stroke="#6b3c22"/></g>'+(m?'<path d="M38 50 56 66M41 46 59 62M44 42 62 58M56 64q8 14-2 24M58 62q16 6 18 20" fill="none" stroke="#a8322b" stroke-width="4" stroke-linecap="round"/>':'')+'</svg>'
 const thread=(x,y,k,r,loose)=>'<svg viewBox="0 0 900 1600"><g transform="translate('+x*9+' '+y*16+') rotate('+r+') scale('+k+')" fill="none" stroke-linecap="round"><g stroke="#2a0a08" stroke-width="6" opacity=".6" transform="translate(1 3)">'+thr(loose)+'</g><g stroke="#b23a31" stroke-width="3.4">'+thr(loose)+'</g></g></svg>'
 const thr=l=>l?'<path d="M-34 6q12-20 30-8t30-4q14-10 22 2M-34 6l-5-4M48-4l5 5"/>':'<path d="M-6-9v18M0-9v18M6-9v18M6 8q6 10 1 20M0 9q-8 8-5 18"/>'
-const src=k=>'art/'+k+'.webp'
+// Keep the old layer names valid in saved dialogue queues.
+GLYPH.X_sit=()=>hallShadow.picture(false)
+GLYPH.X_stand=()=>hallShadow.picture(true)
+const revisedArt=new Set(['X_shelf_bowl','CG024','CG025','CG003','CG005','CG006','CG007','X_mid2','X_right2'])
+const src=k=>'art/'+k+'.webp'+(revisedArt.has(k)?'?v=17':'')
 const art=k=>GLYPH[k]?GLYPH[k]():'<img alt="" draggable="false" src="'+src(k)+'">'
 const layers=v=>v.split('+').filter(Boolean).map(k=>k.startsWith('SK')?sketch(+k[2]):art(k)).join('')
 const MARK='<span class="mark"></span>'
@@ -122,7 +131,7 @@ function scene(){
   if(box<2)a=hit('lid','打開工具箱',50,49,94,42)
   if(box===2)a=hit('driver','十字起子',66,59,26,20)
  }else if(view==='cab'){
-  pic='BG008+X_shelf_bowl+TH1';a=hit('notch','最上層的碗',33,35,22,17)+hit('tied','碗旁邊的筷子',54,37,24,12)
+  pic='X_shelf_bowl';a=hit('notch','最上層的碗',29,34,28,13)+hit('tied','碗旁邊的筷子',59,39,32,11)
  }else if(r===0){
   pic='BG003'+(box>1&&fan<4?'+OBJ021':'')
   if(n===1)a+=hit('fan','電扇',18,42,24,40)
@@ -186,7 +195,8 @@ function render(){
   }else if(n===END&&!panel)panel='end'
  }
  game.innerHTML=html+(panel?modal():'')
- if(cue)sfx(cue)
+ if(cue==='rise')hallShadow.play(game.querySelector('.still.rise'),()=>sfx('rise'))
+ else if(cue)sfx(cue)
 }
 const loaded={}
 function load(k){if(k&&k!=='BLACK'&&!k.startsWith('SK')&&!GLYPH[k]&&!loaded[k]){loaded[k]=new Image;loaded[k].src=src(k)}}
@@ -284,7 +294,7 @@ function boardArt(k){
  const b=s.board[k],rows=boards[k][1],seen=s.clues.filter(c=>k==='rice'?['warm','memo','pot','left','cold','chain'].includes(c):['two','line','cloth','chip','knot','bare'].includes(c))
  return p('把不可能的劃掉。每一個說法，配一條能推翻它的線索。')+rows.map((v,i)=>btn('row'+i,'<b>'+v[0]+'？</b><small>'+(b[i]?'不對。'+clues[b[i]]:'還沒辦法推翻')+'</small>','claim'+(s.row===i?' selected':''))).join('')+'<h3>手上的線索</h3><div class="chips">'+seen.map(c=>btn('clue_'+c,clues[c],b.includes(c)?'used':'')).join('')+'</div>'+btn('solve','這樣就說得通了','main')
 }
-function deduced(){s.r=2;play(`#CG025+TH2
+function deduced(){s.r=2;play(`#CG025
 （以安伸手要關櫃門，又停下來。）
 以安：你剛剛說要收哪一副？
 @134
@@ -607,7 +617,7 @@ function act(a){
  case 'notch':clue('cloth');if(s.clues.includes('chip'))play('（缺口的位置一模一樣。）');else panel='match';break
  case 'fit':
   if(s.rot)return fail('魚的方向還沒對上，看不出缺口是不是同一個位置。')
-  panel='';play(`#CG025+TH2
+  panel='';play(`#CG025
 !odd
 （藍條紋布上，昨晚擱的那副還在。兩條魚，尾巴都缺在同一個地方。）`);clue('chip');break
  case 'tied':
@@ -698,7 +708,7 @@ function act(a){
 〔操作〕道具可以組合。先點下方的紅棉線，再點木筷，就能綁在一起。`);break
  case 'cab':
   if(s.n===16){view='cab';sfx('lid');if(!s.flags.cab){s.flags.cab=1;play(`#CG024
-（聿舟右手托著碗，左手護住上櫃的尖角。以安習慣性地低了頭。）
+（聿舟右手扶住上櫃的尖角，左手托著碗。以安習慣性地低了頭。）
 以安：我早就不會撞到了。
 聿舟：嗯。……一定要現在看嗎？
 以安：現在看。`)}break}
@@ -707,7 +717,7 @@ function act(a){
   if(!s.sel){play(s.inv.length>1?'（最上層還空著。碗和筷子都還在流理台上。）':'（還有一件沒放進來。）');break}
   s.inv=s.inv.filter(v=>v!==s.sel);s.sel=0;sfx('bowl')
   if(s.inv.length){play(s.inv[0]===5||s.inv[0]===3?'（放好了。還有一件。）':'（碗倒扣在藍條紋布上。還有那雙筷子。）');break}
-  next('青魚碗和綁了紅線的筷子，收在廚房最上層，底下墊了藍條紋布。');play(`#BG008+X_shelf_bowl+TH1
+  next('青魚碗和綁了紅線的筷子，收在廚房最上層，底下墊了藍條紋布。');play(`#X_shelf_bowl
 （碗倒扣在最上層，魚尾朝外。綁了紅線的筷子就擱在旁邊。）
 聿舟：妳今天還要畫多久？
 以安：你困就先睡。
@@ -740,9 +750,7 @@ function act(a){
   if(s.light!==7){play('（它還坐在那裡。會不會是燈、車光，還是椅子的影子？）');break}
   const top='X_hall_top+X_pair_short+X_curtain+'
   next('換了燈，拉上窗簾，搬走椅子。第三道影子還在。它站起來的時候，腳沒有碰到地。');s.r=5
-  play(`#${top}X_sit
-（雨聲好像遠了。）
-#${top}X_stand
+  play(`#${top}X_stand
 !rise
 （那道影子站了起來。它的腳離地有一個手掌高。）
 @118
@@ -855,6 +863,7 @@ function act(a){
  }
 }
 game.addEventListener('click',e=>{
+ if(game.querySelector('.shadow-playing'))return
  const el=e.target.closest('button[data-do]')
  const talking=!home&&s.q.length
  if(!el||(talking?el.dataset.do!=='talk':panel&&!el.closest('.card')))return
