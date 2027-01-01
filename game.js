@@ -82,7 +82,7 @@ function render(){
  if(home)html='<div class="title"><div class="mast"><small>ＮＡＭＥＢＯＵＮＤ</small><h1>寄名</h1><span class="seal">壹</span><p class="sub">多一副碗筷</p></div><div class="titlebar"><p>第一章　・　第三位客人</p>'+btn(s?'resume':'start',s?(s.n===14&&!s.q.length?'章末紀錄':'繼續遊戲'):'開始遊戲','main')+row(s?btn('reset','重新開始','quiet'):'',btn('credits','製作與授權','quiet'))+'</div></div>'
  else{
  const {n,r,q,inv,sel}=s
- html='<header>'+btn('menu','☰ 選單')+'<b>'+rooms[r]+'</b><span>'+(['18:02','18:04','18:10','18:36','18:38','18:39','18:45','18:46','翌日 18:50','18:52','19:05','19:20','23:16','02:14','02:15'][n])+'</span>'+btn('notes','筆記')+btn('hint','提示')+'</header><div class="play">'+scene()+'<nav>'+paths[r].map((v,i)=>btn('go'+v,(i?'':'‹ ')+rooms[v]+(i?' ›':''))).join('')+'</nav></div><div class="task"><b>'+(saved?'此刻':'未存檔')+'</b>'+goals[n]+'</div><footer>'
+ html='<header>'+btn('menu','☰ 選單')+'<b>'+rooms[r]+'</b><span>'+(['18:02','18:04','18:10','18:36','18:38','18:39','18:45','18:46','翌日 18:50','18:52','19:05','19:20','23:16','02:14','02:15'][n])+'</span>'+btn('notes','筆記')+btn('hint','提示')+'</header><div class="play">'+scene()+'<nav>'+paths[r].map((v,i)=>btn('go'+v,(i?'':'‹ ')+rooms[v]+(i?' ›':''))).join('')+'</nav></div>'+(saved?'':'<div class="task"><b>未存檔</b>此瀏覽器無法儲存進度。</div>')+'<footer>'
  for(let i=0;i<5;i++)html+=inv[i]?btn('pick'+inv[i],item(inv[i])+'<span class="sr">'+names[inv[i]]+'</span>','slot'+(inv[i]===sel?' chosen':'')):'<span class="slot"></span>'
  html+=btn(sel?'inspect':'help',sel?'查看'+names[sel]:'玩法','quiet')+'</footer>'
  if(q.length){
