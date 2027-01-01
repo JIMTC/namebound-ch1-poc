@@ -63,12 +63,23 @@ function fail(msg){warning=msg;s.miss++;sfx('tight')}
 function start(){
  s={n:0,r:3,q:[],inv:[],sel:0,notes:[],flags:{},fan:0,box:0,cups:0,temp:[0,0],light:0,who:0,seat:0,set:0,tests:[],wind:[],clues:['warm','memo'],board:{rice:['','','',''],set:['','','']},row:0,took:0,four:1,plan:{t:[2,1],a:[1,1],y:[4,2],p:[0,0],r:[3,0],small:0,turn:0,pick:''},rot:5,raise:0,tips:0,level:0,miss:0,mute:s?.mute||false,guide:false}
  home=false;panel='';view=''
- play(`#CG010
-（雨還在下。三樓只剩一扇窗亮著。）
+ play(`#BLACK
+（現代，台灣。這場雨下到第五天了。）
+#CG010
+我叫林以安，二十九歲，在家接案畫插圖。這棟老公寓的三樓，是我們的家。
+#BG004
+@130
+我男朋友叫周聿舟，工程師，大我兩歲。每天下班，他都會先傳訊息問我要喝什麼。
+#${T.two}
+我們都忙，有時候一整天說不到幾句話。但是不管多晚，晚飯一定一起吃。
+兩個人，兩副碗筷。一直都是這樣。
+#BLACK
+!put
+直到那天晚上，桌上多了一副。
 #X_leak
-（窗框又滲水了。一滴一滴，落進書桌下的臉盆。）
+（那天傍晚，六點多。窗框又滲水了。一滴一滴，落進書桌下的臉盆。）
 #CG011
-（林以安把一張房仲廣告翻到背面，補完陽台的欄杆。圓桌外面多了一個鉛筆畫的方框。）
+（今晚要交的稿子還沒畫完。以安卻把一張房仲廣告翻到背面，補完陽台的欄杆。圓桌外面多了一個鉛筆畫的方框。）
 以安：周聿舟，你又改我的圖。
 #
 !buzz
