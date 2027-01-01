@@ -119,8 +119,7 @@ function scene(){
   if(fan===4)a=hit('plug','插頭',18,77,34,12)
  }else if(view==='box'){
   pic=['CG013','CG014','BG007+X_driver','BG007'][box]
-  if(box===0)a=hit('latch','扣環',50,60,90,20)
-  if(box===1)a=hit('lid','箱蓋',50,47,92,34)
+  if(box<2)a=hit('lid','打開工具箱',50,49,94,42)
   if(box===2)a=hit('driver','十字起子',66,59,26,20)
  }else if(view==='cab'){
   pic='BG008+X_shelf_bowl+TH1';a=hit('notch','最上層的碗',33,35,22,17)+hit('tied','碗旁邊的筷子',54,37,24,12)
@@ -519,8 +518,7 @@ function act(a){
 （廚房裡的湯蓋碰了兩下。以安看了一眼時間。）
 以安：該去煮飯了。`);break
  case 'box':view='box';break
- case 'latch':s.box=1;sfx('latch');break
- case 'lid':s.box=2;sfx('lid');break
+ case 'lid':s.box=2;sfx('latch');setTimeout(()=>sfx('lid'),350);break // 點一次就開：扣環彈開，接著掀蓋
  case 'driver':s.box=3;s.inv.push(1);sfx('tool');play('〔操作〕點一下道具拿在手上，再點要使用的地方。再點一次道具就能放下。');break
  case 'cook':
   if(s.n===15){next('聿舟拿了兩只碗。桌上又多出一副，碗底也有斷尾的青魚。');play(`（她把鍋蓋扶正，再回頭。）
@@ -872,4 +870,4 @@ game.addEventListener('click',e=>{
 })
 render()
 // 進場後在背景依序備好常用場景，換房間不閃黑
-addEventListener('load',()=>['BG002','X_leak','CG010','CG011','CG111','CG112','BG003','BG006','BG001','BG005','BG004','CG015','CG013','OBJ021','OBJ024'].forEach(load))
+addEventListener('load',()=>['BG002','X_leak','CG010','CG011','CG111','CG112','BG003','BG006','BG001','BG005','BG004','CG015','CG013','BG007','X_driver','OBJ021','OBJ024'].forEach(load))
