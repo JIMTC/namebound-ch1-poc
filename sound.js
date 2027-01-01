@@ -1,0 +1,125 @@
+'use strict'
+// 聲音：雨聲與敲門是錄音，其餘由程式即時合成。各音效之後可逐一換成錄音。
+function makeSound(ctx){
+ const out=ctx.createGain(),comp=ctx.createDynamicsCompressor(),bus=ctx.createGain(),rev=ctx.createConvolver(),wet=ctx.createGain()
+ comp.threshold.value=-10;comp.ratio.value=6;comp.attack.value=.002
+ out.connect(comp);comp.connect(ctx.destination);bus.connect(out);rev.connect(wet);wet.connect(bus);wet.gain.value=.5
+ const white=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),w=white.getChannelData(0)
+ for(let i=0;i<w.length;i++)w[i]=Math.random()*2-1
+ const ir=ctx.createBuffer(2,ctx.sampleRate*2,ctx.sampleRate)
+ for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3.2)}
+ rev.buffer=ir
+ const now=()=>ctx.currentTime+.01
+ let vol=1
+ function env(peak,dur,at,attack,space){
+  peak*=vol
+  const g=ctx.createGain(),t=now()+at
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(peak,t+attack);g.gain.exponentialRampToValueAtTime(.0001,t+Math.max(dur,attack+.01))
+  g.connect(bus);if(space){const r=ctx.createGain();r.gain.value=space;g.connect(r);r.connect(rev)}
+  return g
+ }
+ // 雜訊短音：布、水、摩擦、脆響
+ function hiss(peak,dur,freq,{at=0,attack=.004,type='bandpass',q=1,to=0,space=0}={}){
+  const s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),t=now()+at
+  s.buffer=white;s.loop=true;f.type=type;f.Q.value=q;f.frequency.setValueAtTime(freq,t);if(to)f.frequency.exponentialRampToValueAtTime(to,t+dur)
+  s.connect(f);f.connect(env(peak,dur,at,attack,space));s.start(t,Math.random());s.stop(t+dur+.05)
+ }
+ function tone(peak,dur,freq,{at=0,attack=.003,type='sine',to=0,space=0,lp=0,trem=0}={}){
+  const o=ctx.createOscillator(),t=now()+at;let n=o
+  o.type=type;o.frequency.setValueAtTime(freq,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur)
+  if(lp){const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;n.connect(f);n=f}
+  if(trem){const g=ctx.createGain(),l=ctx.createOscillator(),d=ctx.createGain();g.gain.value=.6;d.gain.value=.4;l.frequency.value=trem;l.connect(d);d.connect(g.gain);l.start(t);l.stop(t+dur+.05);n.connect(g);n=g}
+  n.connect(env(peak,dur,at,attack,space));o.start(t);o.stop(t+dur+.05)
+ }
+ const boom=(p,at=0)=>{tone(p,1.5,120,{at,to:38,space:.3});tone(p*.5,.7,210,{at,to:70,type:'triangle'});hiss(p*.5,.25,300,{at,type:'lowpass'})}
+ const china=(p,at=0,k=1)=>[1,2.32,3.9,5.6].forEach((m,i)=>tone(p/(i+1),.5/(i*.6+1),920*k*m,{at,space:.15}))
+ const fx={
+  click(){hiss(.5,.035,1900,{q:2});tone(.3,.05,310);hiss(.4,.04,1300,{at:.09,q:2});tone(.25,.06,220,{at:.09})},
+  buzz(){for(const at of [0,.5]){tone(.16,.34,165,{at,attack:.02,type:'square',lp:500});hiss(.04,.34,400,{at,attack:.02})}},
+  plug(){hiss(.35,.05,900,{q:1.5});tone(.3,.08,170);hiss(.1,.9,420,{at:.12,to:90,type:'lowpass'})},
+  hum(){hiss(.12,1.6,120,{attack:.9,to:500,type:'lowpass'});tone(.1,1.6,96,{attack:.8,type:'triangle'})},
+  latch(){for(const at of [0,.16]){hiss(.4,.04,3200,{at,q:4});tone(.16,.16,1750,{at});tone(.1,.12,2630,{at})}},
+  lid(){hiss(.16,.5,700,{attack:.1,to:1500,q:7});tone(.05,.45,410,{attack:.1,to:620,type:'sawtooth',lp:1400});tone(.25,.12,190,{at:.5});hiss(.3,.05,1500,{at:.5})},
+  tool(){tone(.14,.3,2100);tone(.1,.22,3260);hiss(.25,.03,2500,{q:2})},
+  screw(){for(let i=0;i<5;i++){hiss(.2,.14,1100+i*130,{at:i*.2,attack:.04,q:5});tone(.05,.1,520+i*30,{at:i*.2,type:'sawtooth',lp:1500})}tone(.16,.3,2400,{at:1.1})},
+  thread(){hiss(.1,.3,2600,{attack:.1,to:3900,q:2})},
+  tight(){hiss(.13,.16,800,{attack:.03,q:6});tone(.1,.1,140)},
+  pencil(){for(let i=0;i<5;i++)hiss(.09,.13,2900+Math.random()*900,{at:i*.16,attack:.03,q:1.5})},
+  erase(){for(let i=0;i<4;i++)hiss(.1,.14,900,{at:i*.17,attack:.05,q:.9})},
+  put(){tone(.18,.07,260);hiss(.14,.04,900)},
+  rice(){for(let i=0;i<22;i++)hiss(.05+Math.random()*.06,.03,3000+Math.random()*3000,{at:Math.random()*.55,q:3})},
+  cook(){hiss(.4,.04,1500,{q:2});tone(.3,.07,240);tone(.1,.5,1320,{at:.1})},
+  hot(){hiss(.13,.2,5200,{attack:.02,type:'highpass'});china(.05,.02)},
+  bowl(){china(.13);tone(.16,.07,240)},
+  stick(){tone(.14,.05,1150,{type:'triangle'});tone(.12,.05,980,{at:.07,type:'triangle'})},
+  pour(){hiss(.14,1.1,1000,{attack:.2,to:1700,q:.8});china(.04,1)},
+  cloth(){hiss(.22,.28,1700,{attack:.05,to:700,q:.7})},
+  curtain(){hiss(.2,.75,1300,{attack:.18,to:2300,q:.6});for(let i=0;i<7;i++)tone(.03,.05,2600+i*90,{at:i*.09})},
+  lamp(){hiss(.5,.03,2300,{q:2});tone(.25,.04,400)},
+  chair(){for(let i=0;i<9;i++)tone(.1,.1,150+Math.random()*50,{at:i*.075,attack:.02,type:'sawtooth',lp:900});hiss(.15,.72,480,{attack:.08,q:2.5});tone(.25,.1,110,{at:.78})},
+  slippers(){for(let i=0;i<5;i++){hiss(.06+i*.025,.16,620,{at:i*.46,attack:.05,q:.8});tone(.05+i*.03,.08,105,{at:i*.46+.1})}},
+  step(){tone(.2,.1,95);hiss(.08,.1,500)},
+  // 抓腕：衣袖一聲，心口一沉
+  grab(){hiss(.5,.2,1900,{attack:.01,to:600,q:.6});tone(.5,.3,150,{at:.07,to:60});hiss(.3,.06,700,{at:.07});[233,247,349].forEach(f=>tone(.05,1.7,f,{at:.08,attack:.05,type:'sawtooth',lp:1300,space:.6}));for(const at of [.75,.95,1.75,1.95])tone(.32,.18,82,{at,to:52})},
+  // 多出一副：很輕，像聽錯
+  odd(){[196,207.6].forEach(f=>tone(.1,2.8,f,{attack:.7,space:.7}));tone(.035,2.4,1244,{at:.3,attack:.8,space:.9})},
+  // 不該在的東西出現
+  dread(){boom(.45);[146.8,155.6,220,233].forEach((f,i)=>tone(.075,3.6,f,{attack:.5+i*.12,to:f*1.03,type:'sawtooth',lp:1100,space:.7,trem:5}));tone(.05,3,1480,{at:.4,attack:.9,to:1397,space:1})},
+  // 影子站起來
+  rise(){boom(.85);[220,233,311,330,466,494].forEach((f,i)=>tone(.085,3.3,f,{attack:.05+i*.05,to:f*1.19,type:'sawtooth',lp:2600,space:.6,trem:9+i}));hiss(.13,2.4,700,{attack:.9,to:3800,q:1.4,space:.6});boom(.5,1.5)},
+  // 踩到塑膠袋：一大把碎脆聲，再慢慢彈回
+  bag(){for(let i=0;i<70;i++){const x=Math.pow(Math.random(),1.7);hiss((.5+Math.random()*.5)*(1-x*.72),.012+Math.random()*.035,2400+Math.random()*5200,{at:x*1.15,attack:.001,q:1+Math.random()*3})}hiss(.35,.3,4200,{attack:.012,type:'highpass'});tone(.2,.09,95)},
+  // 他回頭
+  turn(){boom(1);hiss(.6,.5,3200,{type:'highpass',space:.6});[587,622,831,880,1245,1319].forEach((f,i)=>tone(.11,2.4,f,{attack:.006,to:f*(i%2?1.06:.95),type:'sawtooth',lp:5200,space:.6,trem:13+i}));[73,77.8,110].forEach(f=>tone(.16,2.6,f,{attack:.02,type:'sawtooth',lp:700,space:.3}));boom(.6,.42)},
+  cut(){const g=bus.gain,t=ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+.04);g.setValueAtTime(0,t+4);g.linearRampToValueAtTime(1,t+4.1)}
+ }
+ // 生活聲整體拉高，讓手機喇叭也聽得到；驚嚇音維持原設計
+ const LOUD={grab:1.2,dread:1.3,rise:1,turn:1,odd:1,cut:1,bag:1.9,buzz:1.6,lid:1.8,latch:1.8,hum:1.6,chair:1.9,click:2}
+ for(const k in fx){const f=fx[k];fx[k]=()=>{vol=LOUD[k]||3.2;f();vol=1}}
+ // 持續的底聲，只有音量會變
+ function bed(src,type,freq){const f=ctx.createBiquadFilter(),g=ctx.createGain();f.type=type;f.frequency.value=freq;g.gain.value=0;src.connect(f);f.connect(g);g.connect(out);return{f,g,v:-1,
+  set(v,cut,time=1.2){if(cut)this.f.frequency.setTargetAtTime(cut,ctx.currentTime,.4);if(v===this.v)return;this.v=v;this.g.gain.cancelScheduledValues(ctx.currentTime);this.g.gain.setTargetAtTime(v,ctx.currentTime,time/3)}}}
+ const noise=()=>{const s=ctx.createBufferSource();s.buffer=white;s.loop=true;s.start();return s}
+ const mix=ctx.createGain(),rain=bed(mix,'lowpass',900),fan=bed(noise(),'lowpass',330)
+ const dark=ctx.createGain(),tension=bed(dark,'lowpass',950)
+ for(const [f,v] of [[73.4,.5],[77.8,.4],[110,.3],[146.8,.26],[220.6,.2],[233.1,.13]]){const o=ctx.createOscillator(),g=ctx.createGain(),l=ctx.createOscillator(),d=ctx.createGain();o.type='sawtooth';o.frequency.value=f;g.gain.value=v;l.frequency.value=.07+Math.random()*.12;d.gain.value=v*.5;l.connect(d);d.connect(g.gain);o.connect(g);g.connect(dark);o.start();l.start()}
+ return{ctx,out,fx,rain,fan,tension,
+  feed(buffer){const s=ctx.createBufferSource();s.buffer=buffer||white;s.loop=true;const g=ctx.createGain();g.gain.value=buffer?1:.25;s.connect(g);g.connect(mix);s.start()},
+  knock(buffer){const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=buffer;g.gain.value=.7;s.connect(g);g.connect(bus);s.start()}}
+}
+let sound=null,door=null,settle=0,where=''
+const grab=f=>fetch(f).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>sound.ctx.decodeAudioData(b))
+function wake(){
+ const C=window.AudioContext||window.webkitAudioContext
+ if(!C)return
+ if(!sound)try{
+  sound=makeSound(new C())
+  grab('rain.ogg').then(b=>sound.feed(b),()=>sound.feed())
+  grab('door.ogg').then(b=>door=b,()=>{})
+ }catch{sound=null;return}
+ if(sound.ctx.state!=='running'&&!document.hidden)sound.ctx.resume().catch(()=>{})
+}
+function sfx(k){
+ if(!sound||s?.mute)return
+ if(k==='knock'&&door)return sound.knock(door)
+ if(k==='knock')k='step'
+ sound.fx[k]?.()
+}
+// 各房間聽到的雨：[音量, 悶的程度]。沒列出的房間聽不到。
+const RAIN={3:[.4,1500],0:[.28,800],1:[.22,650]}
+function ambience(){
+ if(!sound)return
+ const {n,r,mute,q,fan}=s||{},off=home||mute||document.hidden
+ sound.out.gain.setTargetAtTime(off?0:1,sound.ctx.currentTime,.05)
+ if(off){clearTimeout(settle);where='';return}
+ const black=q[0]?.[2]==='BLACK',spot=n<15&&RAIN[r]?r+'':'' // 第二天雨停了
+ if(spot!==where){
+  clearTimeout(settle);where=spot
+  if(spot){sound.rain.set(...RAIN[r]);settle=setTimeout(()=>sound.rain.set(RAIN[r][0]*.35,RAIN[r][1]*.7,5),9000)} // 進房先聽見，再退到背景
+  else sound.rain.set(0,0,.8)
+ }
+ sound.fan.set(n===1&&fan===0&&r===0?.2:0,0,.5)
+ const t=black||n===END?0:n>=24?.085:n===23?(r===1?.07:.035):n===18?.06:n===10?.035:0
+ sound.tension.set(t,0,black||n===END?.05:2.5)
+}
+document.addEventListener('visibilitychange',()=>{if(sound){document.hidden?sound.ctx.suspend():sound.ctx.resume();ambience()}})

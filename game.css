@@ -85,3 +85,24 @@ a{color:var(--gold)}
 #game{container-type:inline-size}
 .still>img[src*="OBJ013"]{height:auto;top:26%;left:12%;width:76%;filter:drop-shadow(0 8px 30px #000)}
 .film .face{bottom:min(20.5vh,168px)}
+.item svg{width:100%;height:100%;display:block}
+.acts{position:absolute;left:0;right:0;bottom:52px;display:flex;justify-content:center;gap:8px;z-index:1}
+.acts button{background:#3b1e17e6;border-color:#b9784f;border-radius:20px;font-size:14px;padding:8px 16px}
+.memos{display:grid;gap:10px;padding:6px 4px}
+.memos p{margin:0;padding:12px 14px;color:#33281c;background:#e8d27a;box-shadow:0 4px 8px #0007;transform:rotate(-1.2deg);font-size:17px}
+.memos p:nth-child(2){background:#e5a7a0;transform:rotate(1.4deg);margin-left:14%}.memos p:nth-child(3){background:#a9cfc4;transform:rotate(-.6deg);margin-right:8%}
+.memos i{float:right;font-style:normal;opacity:.7}
+.wind svg{display:block;width:100%}
+.plan{position:relative;display:grid;grid-template:repeat(3,1fr)/repeat(4,1fr);gap:3px;aspect-ratio:4/3;max-height:44vh;margin:auto;padding:8px;background:#d9ccb0;border:1px solid #a7885e}
+.plan button{margin:0;min-height:0;padding:0;border:1px dashed #8b7f6a66;background:none;color:#3a322a;font-size:15px;border-radius:2px}
+.plan .pc{border:2px solid #4a443d;background:#efe5cd}.plan .t{background:#cfb78d}.plan .pick{background:#e2a067;border-color:#8a2e1d}.plan .pot{opacity:.65;border:2px solid #4a443d;border-radius:50%}
+.plan .arc{background:repeating-linear-gradient(45deg,#8b7f6a22 0 4px,#0000 4px 9px)}.plan .arc.pc{background:#e7bfa8}
+.plan svg{position:absolute;left:8px;bottom:8px;width:calc(50% - 8px);height:calc(66.6% - 8px);fill:none;stroke:#4a443d;pointer-events:none}
+.pair{display:flex;gap:10px;overflow:hidden}.pair figure{overflow:hidden}.pair figure{flex:1;margin:0;text-align:center}.pair img{width:100%;display:block}.pair span{display:block;transition:transform .25s}.pair figcaption{font-size:14px;color:#d9bf94;margin-top:4px}
+.still.turn{animation:turn .45s cubic-bezier(.2,.9,.3,1) forwards;transform-origin:84% 42%}
+.still.rise{animation:rise 3s ease-out;transform-origin:58% 42%}
+.still.grab{animation:grab .3s ease-out}
+@keyframes turn{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(2.1)}}
+@keyframes rise{0%{transform:translateX(-50%) scale(1)}100%{transform:translateX(-50%) scale(1.22)}}
+@keyframes grab{0%{transform:translateX(-50%) scale(1.07)}40%{transform:translateX(-51%) scale(1.03)}100%{transform:translateX(-50%) scale(1)}}
+@media(prefers-reduced-motion:reduce){.still{animation-duration:.01s!important}}
