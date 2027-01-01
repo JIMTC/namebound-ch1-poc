@@ -164,3 +164,45 @@ div.rec{margin-top:7px;border:1px solid var(--edge);text-align:center}
 .beam{background:linear-gradient(#020407e6 0 9%,#02040799 18%,#0000 27%),radial-gradient(ellipse 66% 42% at 50% 56%,#ffe3a526 0,#0000 46%,#020407c9 100%);animation:beam 5s ease-in-out infinite}@keyframes beam{50%{opacity:.9}}
 .ember{position:absolute;width:10px;height:10px;border-radius:50%;background:#ff9a3c;box-shadow:0 0 16px 7px #ff8a2c88;pointer-events:none;z-index:1;animation:pairup 2.2s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.beam,.ember{animation:none}}
+
+/* 道具動作：工具碰到東西，東西改變 */
+.fxs,.bench{position:absolute;inset:0;overflow:hidden;pointer-events:none;font-style:normal}
+.bench{background:radial-gradient(ellipse 80% 45% at 50% 42%,#4a3523,#1b130d 60%,#080706)}
+.fxs>*{position:absolute;filter:drop-shadow(0 8px 8px #000a)}
+.screwing .cross{left:calc(50% - 4%);top:calc(53.5% - 2.25%);width:8%;animation:spin 1.2s .45s linear both,pop .3s 1.7s ease-in forwards}
+.screwing .tool{left:calc(50% - 11%);top:53.5%;width:22%;animation:toolin 2s both}
+.screwing .ridge{animation:ridge .2s .45s linear 6}
+@keyframes spin{to{transform:rotate(-1080deg)}}@keyframes pop{to{opacity:0;translate:60% 200%}}
+@keyframes toolin{0%{transform:translateY(45%);opacity:0}20%,85%{transform:none;opacity:1}100%{transform:translateY(45%);opacity:0}}
+@keyframes ridge{from{transform:translateX(-7px)}to{transform:translateX(7px)}}
+.cells img{left:34%;top:45%;width:32%;animation:spill .9s .2s cubic-bezier(.5,0,.8,.6) both}
+@keyframes spill{0%{transform:translateY(0) scale(.7);opacity:0}25%{opacity:1}100%{transform:translateY(75%) rotate(14deg) scale(1.1);opacity:1}}
+.loading .t{left:20%;top:26%;width:60%}.loading .c{left:34%;top:50%;width:32%;animation:load .8s .15s ease-in both}
+@keyframes load{from{transform:none;opacity:1}80%{opacity:1}to{transform:translate(20%,-75%) scale(.35);opacity:0}}
+.loading .glow{inset:0;filter:none;background:radial-gradient(ellipse 60% 34% at 34% 53%,#fff0bdcc 0,#ffd98055 35%,#0000 72%);mix-blend-mode:screen;animation:lit .9s 1.3s both}
+@keyframes lit{0%{opacity:0}12%{opacity:1}24%{opacity:.1}40%{opacity:1}100%{opacity:.75}}
+.tying .t{left:6%;top:30%;width:42%;animation:tl .9s both}.tying .c{left:52%;top:30%;width:42%;animation:tr .9s both}.tying .done{left:22%;top:25%;width:56%;animation:show .4s .85s both}
+@keyframes tl{70%{opacity:1}to{transform:translateX(50%) rotate(40deg);opacity:0}}@keyframes tr{70%{opacity:1}to{transform:translateX(-50%);opacity:0}}@keyframes show{from{opacity:0;transform:scale(.9)}}
+.still>svg.prop{height:auto}.draw .wrap{stroke-dasharray:1;animation:wrap .9s both}.draw .late{animation-delay:.8s}.draw circle{animation:show .2s 1.5s both}
+@keyframes wrap{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.dropping .c{left:36%;top:12%;width:28%;animation:sink 1.8s cubic-bezier(.3,0,.6,1) both}@keyframes sink{to{transform:translateY(215%) scale(.12);opacity:.5}}
+.hanging{overflow:visible;animation:lower 1.5s .2s cubic-bezier(.2,.7,.3,1) both}.hanging .c{left:34%;top:20%;width:32%}.hanging:before{content:'';position:absolute;left:calc(50% - 1px);top:-60%;height:81%;width:2px;background:#c8402f}@keyframes lower{from{transform:translateY(-45%)}}
+.jerk{animation:jerk .5s .15s both}@keyframes jerk{0%,100%{transform:none}25%{transform:translateY(2.2%) scale(1.03)}50%{transform:translateY(.6%)}70%{transform:translateY(1.6%) scale(1.02)}}
+.tug{animation:tug 1s both}@keyframes tug{0%{transform:scale(1.04) translateX(1%)}35%{transform:scale(1.04) translateX(-1.4%)}60%{transform:scale(1.05) translateX(1.6%)}100%{transform:scale(1.04)}}
+.opening{animation:opening .8s both}@keyframes opening{from{opacity:0;transform:scale(1)}to{opacity:1;transform:scale(1.03)}}
+.rolling .c{left:26%;top:38%;width:48%;animation:roll 1.3s cubic-bezier(.2,.6,.4,1) both}@keyframes roll{from{transform:translate(-150%,-50%) rotate(-300deg);filter:brightness(.15)}}
+/* 看得出哪裡能動 */
+.glint{position:absolute;inset:6%;border-radius:45%;background:radial-gradient(ellipse,#ffe2a355,#0000 70%);animation:glint 1.8s ease-in-out infinite}
+@keyframes glint{50%{opacity:.35}}
+.spark{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;background:radial-gradient(#fff,#ffe9b888 18%,#0000 62%);animation:spark 2.6s ease-in-out infinite}
+@keyframes spark{0%,55%,100%{opacity:0;transform:scale(.3)}72%{opacity:1;transform:scale(1)}}
+.pick{animation:pick 3.2s ease-in-out infinite}@keyframes pick{0%,60%,100%{filter:drop-shadow(0 5px 5px #0009) brightness(.8)}78%{filter:drop-shadow(0 0 7px #ffe2a3aa) brightness(1.45)}}
+.pick.swing{transform-origin:50% 0;animation:pick 3.2s ease-in-out infinite,sway 2.1s ease-in-out infinite}.sway{transform-origin:50% 20%;animation:sway 2.8s ease-in-out infinite}
+@keyframes sway{0%,100%{rotate:-4deg}50%{rotate:5deg}}
+.under{animation-name:pickdim}@keyframes pickdim{0%,60%,100%{filter:brightness(.4)}78%{filter:brightness(1.05)}}
+/* 扳衣架 */
+.wirebox{position:absolute;left:0;top:31%;width:100%;height:41.25%;pointer-events:none}.wirebox svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.hand{position:absolute;width:77%;opacity:0;filter:drop-shadow(0 10px 8px #000a) brightness(.85)}.hand.l{transform:translate(-59%,-48%)}.hand.r{transform:translate(-41%,-48%)}
+.tell{position:absolute;left:8%;right:8%;top:76%;margin:0;text-align:center;color:#f4e6c8;text-shadow:0 1px 6px #000,0 0 2px #000;pointer-events:none}
+.bending .tell,.bending .grab{opacity:0}
+@media(prefers-reduced-motion:reduce){.fxs,.fxs *,.draw *,.jerk,.tug,.opening{animation-duration:.01s!important;animation-delay:0s!important}.glint,.spark,.pick,.sway{animation:none!important}.spark{opacity:.8}}
