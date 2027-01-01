@@ -66,6 +66,7 @@ function play(text){
 }
 function next(note){if(note)s.notes.push(note);s.n++;s.level=0;s.sel=0;panel='';view=''}
 function fail(msg){warning=msg;s.miss++;sfx('tight')}
+if(s&&s.n===19&&s.x.trip>0&&s.x.trip<3&&!s.x.st){s.x.trip=0;s.r=5;s.inv=[];s.q=[]} // 舊存檔：樓梯間改版，從玄關重新出門
 function start(){
  s={n:0,r:3,q:[],inv:[],sel:0,notes:[],flags:{},fan:0,box:0,cups:0,temp:[0,0],light:0,who:0,seat:0,set:0,tests:[],wind:[],clues:['warm','memo'],board:{rice:['','','',''],set:['','','']},row:0,took:0,four:1,plan:{t:[2,1],a:[1,1],y:[4,2],p:[0,0],r:[3,0],small:0,turn:0,pick:''},rot:5,raise:0,x:newX(),tips:0,level:0,miss:0,mute:s?.mute||false,guide:false}
  home=false;panel='';view=''
@@ -125,7 +126,7 @@ function hall(arm=''){
 }
 function scene(){
  const {n,r,flags,fan,box,light}=s
- let pic,a=''
+ let pic,a='',acts=''
  if(view==='fan'){
   pic=['CG015','CG016','CG017','CG018','X_fan_locked','CG031'][fan]
   if(fan===0)a=hit('guard','電扇網罩',52,31,68,40)+hit('plug','插頭',8,68,20,14)
@@ -179,20 +180,18 @@ function scene(){
    if(isDone('trace')&&!s.x.mimic)a+=hit('notit','站著的影子',42,66,26,8)
   }
  }else if(r===6){
-  const v=land()
-  pic='BG011'+(v.shoe?'+X_st_shoes':'')+(v.sign?'+X_st_sign':'')+'+X_plate'
-  a=s.x.trip===1?hit('look0','門牌',...SPOT.plate)+hit('look1','鞋架',...SPOT.shoes)+hit('look2','窗外',...SPOT.win)+hit('look3','樓層牌',...SPOT.floor):hit('exit','牆上的逃生圖',...SPOT.map,MARK)
+  const v=stairScene();pic=v.pic;a=v.a;acts=v.acts||''
  }else if(r===7){
   pic='BG012';a=hit(s.x.trip===3?'signs':'prints','玻璃',...SPOT.glass,MARK)
  }else{
   pic='BG004'
   if(n===4)a+=hit('door','大門',38,49,34,50,MARK)
-  if(n===19&&s.x.trip<5)a+=hit('out','大門',38,49,34,50,MARK)
+  if(n===19&&s.x.trip<5)a+=hit('out','大門',38,49,34,50,MARK)+hallwayArt()
   if(n===12&&!flags.rice)a+=hit('chain','大門',38,49,34,50)
   if(n<21&&!flags.shoes)a+=hit('shoes','拖鞋',67,79,28,10)
  }
  const dark=n>=23&&r!==1&&r!==3
- return '<div class="room'+(dark?' night':'')+(s.guide?' guides':'')+'">'+layers(pic)+a+'</div>'+(!view&&thinking()||n===16?'<div class="acts">'+btn('board','想一想')+'</div>':r===1&&n===25?'<div class="acts">'+btn('step','再靠近一點')+'</div>':r===4&&n===18?'<div class="acts">'+btn('raise0','以安抬手')+btn('raise1','請聿舟抬手')+(s.raise===3&&light===7&&!isDone('trace')?btn('trace','比對描圖','main'):'')+'</div>':r===6&&s.x.trip===1?'<div class="acts">'+btn('up','↑ 上一層')+btn('down','↓ 下一層')+btn('real2','這裡是二樓','main')+'</div>':'')
+ return '<div class="room'+(dark?' night':'')+(s.guide?' guides':'')+'">'+layers(pic)+a+'</div>'+(!view&&thinking()||n===16?'<div class="acts">'+btn('board','想一想')+'</div>':r===1&&n===25?'<div class="acts">'+btn('step','再靠近一點')+'</div>':r===4&&n===18?'<div class="acts">'+btn('raise0','以安抬手')+btn('raise1','請聿舟抬手')+(s.raise===3&&light===7&&!isDone('trace')?btn('trace','比對描圖','main'):'')+'</div>':acts?'<div class="acts">'+acts+'</div>':'')
 }
 function render(){
  const cue=!home&&s.q[0]?.[4]
@@ -363,7 +362,7 @@ function served(){next('桌子畫小了一半，兩張椅子都留著，門也�
 （三碗飯都冒著煙。她伸手，想先把碗挪開。）`)
  s.notes.push('聿舟盛了兩碗飯。桌上有三副碗筷。')}
 // 樓梯間與騎樓：SPOT 是畫面上可以點的位置（中心 x、y、寬、高，百分比）
-const SPOT={plate:[19,41,13,6],shoes:[26,60,26,11],win:[47,41,29,30],floor:[68,34,12,7],map:[68,41,16,10],glass:[36,45,56,52]}
+const SPOT={plate:[19,41,13,6],shoes:[26,60,26,11],win:[47,41,29,30],floor:[68,34,12,7],glass:[36,45,56,52]}
 const PLATE=()=>{const v=land();return '<text x="174" y="668" font-size="27" fill="#17130e">'+v.d+'</text><text x="609" y="568" font-size="46" fill="#d9cfae">'+v.f+'</text>'}
 const stairPic=k=>'BG011'+(LANDS[k].shoe?'+X_st_shoes':'')+(LANDS[k].sign?'+X_st_sign':'')+'+X_plate'+k
 for(let k=0;k<4;k++)GLYPH['X_plate'+k]=()=>{const old=s.x.land;s.x.land=k;const o=GLYPH.X_plate();s.x.land=old;return o}
@@ -372,7 +371,7 @@ function tripHint(){const x=s.x
  if(s.n===1&&!(isDone('basin')&&isDone('paper')))return ['','把漏水和畫紙弄好','書桌旁有兩件事：窗框在漏水，畫紙的膠帶也鬆了。','點窗戶和畫紙。題目裡也有「給我提示」。']
  if(s.n===18&&s.light===7&&s.raise===3)return isDone('trace')?['','看清楚是哪一道','燈、窗、椅子都動過了。有一道影子從來沒有變。','點坐著的那道影子。']:['','比對兩張描圖','人會動，牆不會動。','按「比對描圖」，把門框和牆腳線疊在一起。']
  if(s.n!==19||x.trip>4)return
- return [['','離開這間屋子','鞋子穿好了。','點大門。'],['','找出真正的二樓','樓層牌不能信。','門牌、鞋架、窗外招牌，三樣都要對。二樓是回收阿姨家。','往下走到有雨鞋、招牌又跟窗戶一樣高的那一層，按「這裡是二樓」。'],['','找到往一樓的樓梯','牆上有一張逃生圖。','點牆上的圖，先轉正，再選樓梯。'],['','看清楚玻璃裡的街','玻璃會把左右反過來。','點騎樓的玻璃。'],['','看清楚玻璃裡的地上','地上的鞋印，比兩個人多。','點騎樓的玻璃，把不是他們的鞋印點出來。']][x.trip]
+ return x.trip<2?stairHint():[['','看清楚玻璃裡的街','玻璃會把左右反過來。','點騎樓的玻璃。'],['','看清楚玻璃裡的地上','地上的鞋印，比兩個人多。','點騎樓的玻璃，把不是他們的鞋印點出來。']][x.trip-3]
 }
 const solved={
  basin(){s.notes.push('窗縫有兩個地方在進水。臉盆和水杯剛好接住。');play('（水滴叮地一聲，落進臉盆裡。）'+(isDone('paper')?'\n以安：好。去看看客廳那個聲音。':''))},
@@ -394,8 +393,14 @@ const solved={
 （以安接過袋子，掛在餐廳門旁的掛鉤上。聿舟去洗手。）
 以安：洗完來餐廳，幫我看一下草圖。`)},
  trace(){s.notes.push('對齊牆角以後，只有坐著的那道影子，從頭到尾沒動過位置。');play('（門框對上了。牆腳也對上了。站著的影子換了長短，坐著的那道，一點都沒動。）\n以安：是哪一道，再看一次。')},
- exit(){s.x.trip=3;s.r=7;s.notes.push('逃生圖轉正以後，只有右前方那段能走到一樓。');play(`#CG040
-（扶手摸到鐵片，接縫在掌心刮了一下。這次沒有再繞回來。）
+ exit(){s.x.trip=3;s.r=7;view='';s.notes.push('腳步聲一直跟到一樓。門一開，就停了。');play(`#CG045
+!latch
+（喀。鐵閂整根滑開。）
+!foot3
+（最後一階。就在背後。）
+#BG013_open
+!cut
+（門開了。她拉著他跨出去。身後什麼聲音都沒有。）
 #BG012
 （騎樓下有人收雨傘。鐵捲門降了一半。以安聽見車聲，才把聿舟的手放開。）
 聿舟：出來了。
@@ -406,7 +411,7 @@ const solved={
 #BG012
 （玻璃裡，兩排鞋印從樓梯口一路過來。她拿袖子擦去霧。）
 以安：……怎麼不只兩排？`)},
- prints(){s.r=5;s.x.trip=5;s.notes.push('玻璃裡有第三排鞋印，停在聿舟背後。回頭看，地上只有兩排。');play(`#CG033
+ prints(){s.r=5;s.x.trip=5;s.inv=[];s.sel=0;s.notes.push('玻璃裡有第三排鞋印，停在聿舟背後。回頭看，地上只有兩排。');play(`#CG033
 !dread
 （第三排停在聿舟背後的柱腳。）
 #BG012
@@ -505,6 +510,7 @@ function act(a){
  if(a!=='talk'){warning='';fresh=-1}
  if(a.startsWith('z_'))return pzAct(a)
  if(/^look\d$/.test(a))return look(+a[4])
+ if(stairAct(a))return
  const i=Number(a.slice(-1))
  if(/^pull\d$/.test(a)){
   if(stuck(i)){s.wind.pop();return fail('被別圈壓住了。一扯，剛才抽掉的那圈又縮了回去。')}
@@ -550,7 +556,7 @@ function act(a){
 以安：聿舟，先不要動。`)}
   return}
  if(/^pick\d$/.test(a)&&s.sel+i===6&&s.sel!==i&&s.sel*i===8){s.inv=s.inv.filter(v=>v!==2&&v!==4);s.inv.push(5);s.sel=0;sfx('thread');play('（紅線在筷子上繞了三圈，打了個死結。）\n以安：這樣就認得出來了。');return}
- if(/^pick\d$/.test(a)){s.sel=s.sel===i?0:i;return}
+ if(/^pick\d+$/.test(a)){const k=+a.slice(4);if(s.sel&&s.sel!==k&&combine(s.sel,k))return;s.sel=s.sel===k?0:k;return}
  if(/^feel\d$/.test(a))return feel(i)
  if(/^who\d$/.test(a)){s.who=i;return}
  if(/^seat\d$/.test(a)){s.seat=i;return}
@@ -912,29 +918,6 @@ function act(a){
 @120
 以安：先下樓。`);break
  case 'notit':play('（這兩道，跟著燈縮到腳邊去了。是他們自己的影子。）');break
- case 'out':s.r=6;s.x.trip=1;s.x.land=0;play(`#CG040
-（樓梯間沒有別人。她牽著他，一階一階往下走。）
-#${stairPic(0)}
-以安：這裡是三樓，窗外早餐店的招牌在腳底下。
-聿舟：每下一層，招牌就會高一點。
-#${stairPic(1)}
-（二樓。門口是回收阿姨家的雨鞋和瓶子。）
-#${stairPic(2)}
-!dread
-（再往下走一層。牆上又是三樓。連管理費通知缺的那一角都一樣。）
-聿舟：別看那個。看窗外。
-（早餐店的招牌，剛才還在腳底下，現在正照著她的臉。）
-以安：……樓層牌不能信。
-〔操作〕上下走走看。門牌、鞋架、窗外的招牌都要對得上，才是真正的二樓。`);break
- case 'up':case 'down':s.x.land=(s.x.land+(a==='up'?3:1))%4;sfx('step');break
- case 'real2':{const v=land()
-  if(v.d!==2)return play('（門牌是 3 號，鞋架上是他們家的拖鞋。這不是二樓。）')
-  if(!v.sign)return play('（雨鞋和瓶子都對。可是窗外的招牌還在腳底下。二樓看出去，不會這麼低。）')
-  s.x.trip=2;s.notes.push('樓層牌會騙人。門牌、鞋架、窗外招牌的高度，三樣都對的才是二樓。');play(`#${stairPic(3)}
-（門牌是 2 號。門口是雨鞋。招牌就在眼前。牆上的樓層牌，還是寫著三樓。）
-以安：這裡才是二樓。
-聿舟：往下呢？左後方、右前方、右後方，都有樓梯。
-（缺角的管理費通知底下，壓著一張逃生圖。被人貼歪了。）`);break}
  case 'run':run();break
  case 'again':s.tests=[];s.last=null;s.notes=s.notes.filter(v=>!FACTS.some(f=>f[1]===v));sfx('put');break
  case 'skiptest':if(s.n===20)act('person');break

@@ -4,7 +4,7 @@ const svgBox=(w,h,b)=>'<div class="pz"><svg viewBox="0 0 '+w+' '+h+'">'+b+'</svg
 const zb=(id,a,label,cl='',off)=>btn('z_'+id+'_'+a,label,cl,off)
 const zx=()=>s.x
 function newX(done){ // done：舊存檔已走過的題目直接算完成
- return {done:done||[],h:{},basin:[],paper:[1,1],water:0,mesh:1,tv:0,trace:[2,-2,1],land:0,map:1,signs:[0,0,0],prints:[],trip:0,mimic:0}
+ return {done:done||[],h:{},basin:[],paper:[1,1],water:0,mesh:1,tv:0,trace:[2,-2,1],land:0,signs:[0,0,0],prints:[],trip:0,mimic:0}
 }
 const isDone=id=>zx().done.includes(id)
 
@@ -62,10 +62,6 @@ function traceArt(){const [r,x,y]=zx().trace
 // 樓梯間：四個平台。牆上的樓層牌會騙人
 const LANDS=[{f:'3F',d:3,shoe:0,sign:0},{f:'2F',d:2,shoe:1,sign:0},{f:'3F',d:3,shoe:0,sign:1},{f:'3F',d:2,shoe:1,sign:1}]
 const land=()=>LANDS[zx().land]
-function mapArt(){const r=zx().map
- return svgBox(300,300,'<rect width="300" height="300" fill="#3a3f3b"/><g transform="rotate('+r*90+' 150 150)"><path d="M40 40H232L260 68V260H40z" fill="#e4dfcf"/><g fill="none" stroke="#33403b" stroke-width="5"><path d="M66 66H234V234H66z"/></g>'
-  +'<path d="M66 120v56" stroke="#9a4a2a" stroke-width="12"/><text x="84" y="156" font-size="19" fill="#9a4a2a">門</text><path d="M110 66h70" stroke="#4a8796" stroke-width="12"/><text x="135" y="94" font-size="19" fill="#2f6674">窗</text>'
-  +'<g fill="#33403b" font-size="17"><path d="M182 102h46v44h-46zM182 184h46v44h-46zM72 184h46v44H72z" fill="#c8c4b2"/><text x="188" y="131">▼ 下</text><text x="188" y="213">▲ 上</text><text x="78" y="213">▼ 下</text></g><circle cx="150" cy="150" r="8" fill="#b0392c"/></g>')}
 // 騎樓：玻璃裡的反字
 const SIGNS=['早餐','洗衣','鎖印']
 function glassArt(){return svgBox(300,150,'<rect width="300" height="150" fill="#121b1e"/><path d="M0 20L60 0H120L20 150H0z" fill="#fff" opacity=".04"/>'+SIGNS.map((v,i)=>'<g transform="translate('+(52+i*98)+' 70) scale(-1 1)"><rect x="-38" y="-27" width="76" height="54" fill="'+['#e9b65a','#8cc0c6','#d8d2c0'][i]+'" opacity=".82"/><text y="10" text-anchor="middle" font-size="27" fill="#221a12">'+v+'</text></g>').join('')+'<path d="M0 126h300" stroke="#49575a" stroke-width="2"/>')}
@@ -107,11 +103,6 @@ const PZ={
   body:()=>p('黑線是換燈以前描的，紅線是剛才描的。移動紅線那張，把牆對齊，就看得出誰沒動過。')+traceArt()+row(zb('trace','l','↺'),zb('trace','r','↻'),zb('trace','w','←'),zb('trace','e','→'),zb('trace','n','↑'),zb('trace','s','↓'))+zb('trace','ok','疊好了','main'),
   act(a){const t=zx().trace,m={l:[0,-1],r:[0,1],w:[1,-1],e:[1,1],n:[2,-1],s:[2,1]}[a];if(m){const v=t[m[0]]+m[1];if(Math.abs(v)<=5)t[m[0]]=v;return sfx('pencil')}
    if(t[0])return fail('牆腳那條線還是斜的。');if(t[1]||t[2])return fail('門框的轉角還沒疊上。');solve('trace')}},
- exit:{t:'逃生圖',hints:['先把圖轉到跟眼前一樣：門在左邊，窗在正前方。','往下的樓梯有兩段。牆上通知寫著，通一樓的那段，扶手有鐵片接縫。','把圖轉正，走右前方。'],
-  body:()=>p('圖被人貼歪了。眼前是這樣：門在左手邊，窗在正前方。')+mapArt()+row(zb('exit','l','↺'),zb('exit','r','↻'))+p('通知上寫：往一樓，請走扶手有鐵片接縫的那一段。')+p('左後方　扶手是一整根木頭\n右前方　扶手有鐵片接縫\n右後方　扶手有鐵片接縫')+row(zb('exit','lb','左後方'),zb('exit','rf','右前方'),zb('exit','rb','右後方')),
-  act(a){const x=zx();if(a==='l'||a==='r'){x.map=(x.map+(a==='r'?1:3))%4;return sfx('cloth')}
-   if(x.map)return fail('圖跟眼前的樣子還對不起來。先把圖轉正。');if(a!=='rf')return fail(a==='lb'?'走了半層，又回到同一個平台。扶手是一整根木頭，沒有接縫。':'這段是往上的。又回到同一個平台。')
-   solve('exit')}},
  signs:{t:'玻璃裡的招牌',hints:['玻璃裡的字是反的，那是身後的街。','對著玻璃時，左邊的招牌在你左手邊。轉過身以後，它在哪一邊？','由左到右：鎖印、洗衣、早餐。'],
   body:()=>p('她面對著玻璃。招牌在她背後，映出來是反的。')+glassArt()+p('現在轉過身。街上的招牌，由左到右是？')+row(...[0,1,2].map(i=>zb('signs',i,zx().signs[i]?SIGNS[zx().signs[i]-1]:'？')))+p('點一下換招牌。')+zb('signs','ok','跟街上對一次','main'),
   act(a){const v=zx().signs;if(a!=='ok'){v[a]=v[a]%3+1;return sfx('put')}

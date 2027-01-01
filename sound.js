@@ -31,6 +31,7 @@ function makeSound(ctx){
   if(trem){const g=ctx.createGain(),l=ctx.createOscillator(),d=ctx.createGain();g.gain.value=.6;d.gain.value=.4;l.frequency.value=trem;l.connect(d);d.connect(g.gain);l.start(t);l.stop(t+dur+.05);n.connect(g);n=g}
   n.connect(env(peak,dur,at,attack,space));o.start(t);o.stop(t+dur+.05)
  }
+const heel=(v,at,space)=>{tone(v,.16,98,{at,to:52,space});hiss(v*.7,.07,620,{at,space});hiss(v*.25,.12,1700,{at:at+.09,space})}
  const boom=(p,at=0)=>{tone(p,1.5,120,{at,to:38,space:.3});tone(p*.5,.7,210,{at,to:70,type:'triangle'});hiss(p*.5,.25,300,{at,type:'lowpass'})}
  const china=(p,at=0,k=1)=>[1,2.32,3.9,5.6].forEach((m,i)=>tone(p/(i+1),.5/(i*.6+1),920*k*m,{at,space:.15}))
  const fx={
@@ -78,6 +79,12 @@ function makeSound(ctx){
   // 抬手學人：手臂一節一節抬，最後歪頭
   mimic(){boom(.4);for(const ms of [900,1300,1700,2100,2900])later(ms,'crack');later(3000,'breath')},
   neck(){tone(.07,2.6,61,{attack:.5,type:'sawtooth',lp:500,trem:7});for(const ms of [650,800,960])later(ms,'crack');later(1150,'whisper')},
+  // 樓梯間：沒電還在響的收音機、鎖頭落地、一層層下來的腳步
+  radio(){hiss(.3,1.9,2100,{attack:.1,to:1500,q:.9});for(let i=0;i<16;i++)tone(.045+Math.random()*.05,.06+Math.random()*.1,330+Math.random()*420,{at:.25+i*.095,attack:.01,type:'sawtooth',lp:1500});for(let i=0;i<6;i++)hiss(.35,.03,4200,{at:Math.random()*1.8,attack:.001})},
+  clank(){for(const [at,v] of [[0,1],[.21,.45],[.33,.2]]){tone(.2*v,.5,1240,{at,type:'triangle',space:.8});tone(.14*v,.7,1873,{at,space:.8});tone(.4*v,.18,120,{at,to:60,space:.5});hiss(.3*v,.05,2600,{at,space:.6})}},
+  foot1(){for(const at of [0,.85,1.7])heel(.16,at,.9)},
+  foot2(){for(const at of [0,.75,1.5,2.25])heel(.38,at,.6)},
+  foot3(){heel(.95,.25,.3);tone(.08,2.2,58,{at:.5,attack:.5,type:'sawtooth',lp:420,trem:6})},
   // 踩到塑膠袋：一大把碎脆聲，再慢慢彈回
   bag(){for(let i=0;i<70;i++){const x=Math.pow(Math.random(),1.7);hiss((.5+Math.random()*.5)*(1-x*.72),.012+Math.random()*.035,2400+Math.random()*5200,{at:x*1.15,attack:.001,q:1+Math.random()*3})}hiss(.35,.3,4200,{attack:.012,type:'highpass'});tone(.2,.09,95)},
   // 他回頭
@@ -85,7 +92,7 @@ function makeSound(ctx){
   cut(){const g=bus.gain,t=ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+.04);g.setValueAtTime(0,t+4);g.linearRampToValueAtTime(1,t+4.1)}
  }
  // 生活聲整體拉高，讓手機喇叭也聽得到；驚嚇音維持原設計
- const LOUD={crack:1.1,heart:1.2,breath:1.3,drag:1.2,whisper:1.4,scream:1,after:1,mimic:1,neck:1.2,grab:1.2,dread:1.3,rise:1,turn:1,odd:1,cut:1,bag:1.9,buzz:1.6,lid:1.8,latch:1.8,hum:1.6,chair:1.9,click:2}
+ const LOUD={radio:1.3,clank:1.2,foot1:1.4,foot2:1.2,foot3:1.1,crack:1.1,heart:1.2,breath:1.3,drag:1.2,whisper:1.4,scream:1,after:1,mimic:1,neck:1.2,grab:1.2,dread:1.3,rise:1,turn:1,odd:1,cut:1,bag:1.9,buzz:1.6,lid:1.8,latch:1.8,hum:1.6,chair:1.9,click:2}
  for(const k in fx){const f=fx[k];fx[k]=()=>{vol=LOUD[k]||3.2;f();vol=1}}
  // 持續的底聲，只有音量會變
  function bed(src,type,freq){const f=ctx.createBiquadFilter(),g=ctx.createGain();f.type=type;f.frequency.value=freq;g.gain.value=0;src.connect(f);f.connect(g);g.connect(out);return{f,g,v:-1,

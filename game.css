@@ -159,3 +159,8 @@ div.rec{margin-top:7px;border:1px solid var(--edge);text-align:center}
 @keyframes lookback{from{transform:rotate(-16deg)}to{transform:rotate(7deg)}}
 @keyframes nose{to{transform:translateX(30px);opacity:0}}
 .bags{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bags>div{text-align:center;background:#0a1011;border:1px solid var(--edge);padding:6px}.bags svg{display:block;height:min(14vh,112px);margin:auto}.bags small{letter-spacing:.05em}.card .bags button{margin-top:4px;padding:6px 2px;font-size:14px}
+.prop{position:absolute;pointer-events:none;user-select:none;filter:drop-shadow(0 5px 5px #0009) brightness(.8)}.prop svg{width:100%;display:block}.room>.prop{height:auto}
+.blackout,.beam{position:absolute;inset:0;pointer-events:none}.blackout{background:radial-gradient(ellipse 26% 12% at 24% 71%,#0305086b,#030508f5 90%)}
+.beam{background:linear-gradient(#020407e6 0 9%,#02040799 18%,#0000 27%),radial-gradient(ellipse 66% 42% at 50% 56%,#ffe3a526 0,#0000 46%,#020407c9 100%);animation:beam 5s ease-in-out infinite}@keyframes beam{50%{opacity:.9}}
+.ember{position:absolute;width:10px;height:10px;border-radius:50%;background:#ff9a3c;box-shadow:0 0 16px 7px #ff8a2c88;pointer-events:none;z-index:1;animation:pairup 2.2s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.beam,.ember{animation:none}}
