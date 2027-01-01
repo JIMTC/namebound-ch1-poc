@@ -8,7 +8,6 @@
 
 ## 素材
 封面與 `art/` 內插圖為本專案以 AI 圖像工具製作，僅供本試玩版呈現。走廊影子與陽台草圖以程式繪製，少數特寫由既有圖片拼合修補（檔名以 X_ 開頭）。
-- 雨聲與敲門以外的音效由 `sound.js` 即時合成，屬試玩暫用，可逐一換成錄音。
+- `sfx/` 為真人錄音剪輯，來自共用音效庫（stephan、chocoholic、thore，pdsounds.org 經 Wikimedia Commons，公有領域）。其餘音效由 `sound.js` 即時合成，可用同名檔替換。
 - rain.wav 剪自 ezwa 的 [Rain (1)](https://commons.wikimedia.org/wiki/File:Rain_(1).ogg)（pdsounds.org，公有領域），取 8～35 秒，去低頻轟聲與高頻嘶聲、攤平音量、接成 23 秒無縫循環。共用音效庫編號 `amb_rain`。
-- door.wav 使用 Mx. Granger 的 [Door knocker audio](https://commons.wikimedia.org/wiki/File:Door_knocker_audio.ogg)，只轉換格式，[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)。
 

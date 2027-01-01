@@ -1,5 +1,5 @@
 'use strict'
-// 聲音：雨聲與敲門是錄音，其餘由程式即時合成。各音效之後可逐一換成錄音。
+// 聲音：雨與 sfx/ 內的是真人錄音，其餘由程式即時合成。錄音載不到時改用同名合成音。
 function makeSound(ctx){
  const out=ctx.createGain(),comp=ctx.createDynamicsCompressor(),bus=ctx.createGain(),rev=ctx.createConvolver(),wet=ctx.createGain()
  comp.threshold.value=-10;comp.ratio.value=6;comp.attack.value=.002
@@ -85,9 +85,10 @@ function makeSound(ctx){
  for(const [f,v] of [[73.4,.5],[77.8,.4],[110,.3],[146.8,.26],[220.6,.2],[233.1,.13]]){const o=ctx.createOscillator(),g=ctx.createGain(),l=ctx.createOscillator(),d=ctx.createGain();o.type='sawtooth';o.frequency.value=f;g.gain.value=v;l.frequency.value=.07+Math.random()*.12;d.gain.value=v*.5;l.connect(d);d.connect(g.gain);o.connect(g);g.connect(dark);o.start();l.start()}
  return{ctx,out,fx,rain,fan,tension,
   feed(buffer){const s=ctx.createBufferSource();s.buffer=buffer;s.loop=true;s.connect(mix);s.start()},
-  knock(buffer){const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=buffer;g.gain.value=.7;s.connect(g);g.connect(bus);s.start()}}
+  once(buffer){const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=buffer;g.gain.value=.8;s.connect(g);g.connect(bus);s.start()}}
 }
-let sound=null,door=null
+let sound=null
+const takes={},TAKES=['knock','latch','lid','bowl','put','stick','cloth','thread','tool','chair'] // 真人錄音，sfx/ 內同名檔
 const grab=f=>fetch(f).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>sound.ctx.decodeAudioData(b))
 function wake(){
  const C=window.AudioContext||window.webkitAudioContext
@@ -95,13 +96,13 @@ function wake(){
  if(!sound)try{
   sound=makeSound(new C())
   grab('rain.wav').then(b=>sound.feed(b),()=>{}) // 載不到就沒有雨聲，不拿雜訊代替
-  grab('door.wav').then(b=>door=b,()=>{})
+  for(const k of TAKES)grab('sfx/'+k+'.wav').then(b=>takes[k]=b,()=>{})
  }catch{sound=null;return}
  if(sound.ctx.state!=='running'&&!document.hidden)sound.ctx.resume().catch(()=>{})
 }
 function sfx(k){
  if(!sound||s?.mute)return
- if(k==='knock'&&door)return sound.knock(door)
+ if(takes[k])return sound.once(takes[k])
  if(k==='knock')k='step'
  sound.fx[k]?.()
 }
