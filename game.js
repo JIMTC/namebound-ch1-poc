@@ -111,7 +111,7 @@ GLYPH.X_stand=()=>hallShadow.picture(true)
 const revisedArt=new Set(['X_shelf_bowl','CG024','CG025','CG003','CG005','CG006','CG007','X_mid2','X_right2'])
 const src=k=>'art/'+k+'.webp'+(revisedArt.has(k)?'?v=17':'')
 const art=k=>GLYPH[k]?GLYPH[k]():'<img alt="" draggable="false" src="'+src(k)+'">'
-const layers=v=>v.split('+').filter(Boolean).map(k=>k.startsWith('SK')?sketch(+k[2]):art(k)).join('')
+const layers=v=>(v+roomPatch(v)).split('+').filter(Boolean).map(k=>k.startsWith('SK')?sketch(+k[2]):art(k)).join('')
 const MARK='<span class="mark"></span>'
 const CAB=[86,45,28,13] // 電視櫃沒關緊的那扇門
 function hit(id,label,x,y,w,h,inner=''){return '<button class="hit" aria-label="'+label+'" data-do="'+id+'" style="left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%">'+inner+'</button>'}
@@ -194,7 +194,7 @@ function scene(){
   if(n<21&&!flags.shoes)a+=hit('shoes','拖鞋',67,79,28,10)
  }
  if(homeTrip()&&!view)a+=homeScene(r)
- a+=roomScene(r);if(!view)pic+=roomPatch(r)
+ a+=roomScene(r)
  const dark=n>=23&&r!==1&&r!==3
  return '<div class="room'+(dark?' night':'')+(s.guide?' guides':'')+'">'+layers(pic)+a+'</div>'+(!view&&thinking()||n===16?'<div class="acts">'+btn('board','想一想')+'</div>':r===1&&n===25?'<div class="acts">'+btn('step','再靠近一點')+'</div>':r===4&&n===18?'<div class="acts">'+btn('raise0','以安抬手')+btn('raise1','請聿舟抬手')+(RM().t2&&!isDone('trace')?btn('trace','比對描圖','main'):'')+'</div>':acts?'<div class="acts">'+acts+'</div>':'')
 }
@@ -1023,4 +1023,4 @@ game.addEventListener('click',e=>{
 if(stairsOnly&&!s){start();home=true;Object.assign(s,{n:19,r:5,q:[]});s.x=newX(['basin','paper','mesh','bag','trace'])} // 試玩用：網址加 #stairs 直接從出門開始，存檔分開
 render()
 // 進場後在背景依序備好常用場景，換房間不閃黑
-addEventListener('load',()=>['BG002','X_leak','CG010','CG011','CG111','CG112','BG003b','CG049','CG048','BG006','BG001','BG005','BG004','CG015','CG047','BG007','X_driver','OBJ024'].forEach(load))
+addEventListener('load',()=>['X_nobasin','X_noglass','X_nopencil','X_nocloth','X_nodrip','X_night','BG002','X_leak','CG010','CG011','CG111','CG112','BG003b','CG049','CG048','BG006','BG001','BG005','BG004','CG015','CG047','BG007','X_driver','OBJ024'].forEach(load))

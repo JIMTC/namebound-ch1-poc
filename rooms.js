@@ -15,6 +15,16 @@ const RM=()=>{let v=s.x.rm
   if(s.n===18&&s.light){v.t1=1;if(isDone('trace'))v.t2=1;else if(!has(23))s.inv.push(23)} // 舊存檔：燈已經動過，當作描過第一張
   if(s.n===19&&s.x.trip===3&&!has(9))s.inv.push(9)}
  return v}
+// 拿走的東西不再回到場景。看進度判斷，不看道具欄，用掉以後也一樣不見
+function gone(k){const v=RM(),{n}=s;if(has(k))return true
+ switch(k){
+ case 15:case 16:return n>1||isDone('basin')||v.slot[k]!==undefined
+ case 'drip':return n>1||isDone('basin') // 接好以後，水不再滴到地上
+ case 17:return n>1||isDone('paper')||!!s.flags.taped
+ case 18:return n>1||has(19)||!!v.hung
+ case 20:return n>4||!!v.wiped
+ case 21:case 22:return n>18||has(23)||!!v.t1}
+ return false}
 const SPARK='<span class="spark"></span>'
 COMBO['21+22']=()=>{lose(21,22);gain(23);play('#X_bench+X_aPair\n!pencil\n（她把鉛筆夾在描圖紙上。）\n以安：壓在牆上描就好。')}
 
@@ -55,21 +65,23 @@ function roomScene(r){ // 疊在原本場景上的道具與熱區
  const v=RM(),{n}=s;let a=''
  if(view)return ''
  if(r===3&&n<23){
-  if(!has(17)&&!(n===1&&s.flags.taped))a+=prop('IT_tape',64,51.6,6.5,0,n===1&&s.flags.needtape&&!isDone('paper')?'pick':'')
-  if(!has(18))a+=prop('IT_ruler',41,56.5,16,20,n===1&&s.flags.reach&&!v.hung&&!has(19)?'pick':'')
+  if(!gone(17))a+=prop('IT_tape',64,51.6,6.5,0,n===1&&s.flags.needtape&&!isDone('paper')?'pick':'')
+  if(!gone(18))a+=prop('IT_ruler',41,56.5,16,20,n===1&&s.flags.reach&&!v.hung&&!has(19)?'pick':'')
   if(n===1){
-   if(!isDone('basin')&&!has(15)&&v.slot[15]===undefined)a+=hit('takeBasin','臉盆',24,81,25,11,s.flags.win?SPARK:'')
-   if(!isDone('basin')&&!has(16)&&v.slot[16]===undefined)a+=hit('takeCup','水杯',26.7,54.5,9,8,s.flags.win?SPARK:'')
-   if(!isDone('paper')&&!has(17)&&!s.flags.taped)a+=hit('takeTape','床頭的紙膠帶',64,51.5,12,6)
-   if(!has(18)&&!has(19)&&!v.hung)a+=hit('takeRuler','長尺',41,55.5,16,6)}
-  if(n===18&&!v.t2&&!has(23)){
-   if(!has(21))a+=prop('IT_trace',35,59,9,10,v.need?'pick':'')+hit('takeTrace','描圖紙',36,59,12,6)
-   if(!has(22))a+=hit('takePencil','鉛筆',25,61.5,9,5,v.need?SPARK:'')}}
+   if(!gone(15))a+=hit('takeBasin','臉盆',24,81,25,11,s.flags.win?SPARK:'')
+   if(!gone(16))a+=hit('takeCup','水杯',26.7,54.5,9,8,s.flags.win?SPARK:'')
+   if(!gone(17))a+=hit('takeTape','床頭的紙膠帶',64,51.5,12,6)
+   if(!gone(18))a+=hit('takeRuler','長尺',41,55.5,16,6)}
+  if(n===18){
+   if(!gone(21))a+=prop('IT_trace',35,59,9,10,v.need?'pick':'')+hit('takeTrace','描圖紙',36,59,12,6)
+   if(!gone(22))a+=hit('takePencil','鉛筆',25,61.5,9,5,v.need?SPARK:'')}}
  if(r===0&&n===1&&s.fan===3&&!v.hung&&!has(19))a+=hit('sofa','沙發底下',48,51,42,8,SPARK)
- if(r===5&&n===4&&!has(20)&&!v.wiped)a+=hit('takeTowel','牆上的擦手巾',90,46,13,17,s.flags.bag?SPARK:'')
+ if(r===5&&n===4&&!gone(20))a+=hit('takeTowel','牆上的擦手巾',90,46,13,17,s.flags.bag?SPARK:'')
  if(r===7&&s.x.trip===3)a+=hit('glass','玻璃',...SPOT.glass,s.sel?GLINT:'')+hit('ground','騎樓的地面',50,84,80,16,s.sel?GLINT:SPARK)
  return a}
-const roomPatch=r=>(r===3&&s.n<23?(has(15)?'+X_nobasin':'')+(has(16)?'+X_noglass':'')+(has(22)||has(23)?'+X_nopencil':''):'')+(r===5&&has(20)?'+X_nocloth':'')
+// 畫在底圖上的東西，拿走後補上空位。房間和過場都走這裡
+const PATCH={BG002:[[15,'X_nobasin'],[16,'X_noglass'],[22,'X_nopencil'],['drip','X_nodrip']],BG009:[[15,'X_night']],BG004:[[20,'X_nocloth']]}
+const roomPatch=v=>s&&!home?(PATCH[v.split('+')[0]]||[]).filter(([k])=>gone(k)).map(([,p])=>'+'+p).join(''):''
 function roomView(){
  if(view==='win'){const v=RM();return {pic:'CG049+X_win',a:placed()+[0,1,2,3,4].map(c=>hit('slot'+c,'第 '+(c+1)+' 道溝底下',GX(c)/9,SLOTY,17,10,s.sel?GLINT:'<b class="num">'+(c+1)+'</b>')).join('')}}
  if(view==='sofa')return {pic:'CG048',a:hit('reach','沙發底下的螺絲',58,42.5,60,17,s.sel?GLINT:SPARK)}}
