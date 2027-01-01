@@ -209,11 +209,11 @@ function modal(){
   +row('<small>餐具</small>',...sets.map((v,i)=>btn('set'+i,v,set===i?'selected':'')))
   +btn('run','清空桌面，擺兩副，數到十','main')
   +(tests.length?'<h3>紀錄</h3>':'')+tests.map((o,i)=>btn('rec'+i,people[o.who]+'　'+seats[o.seat]+'　'+sets[o.set]+'　／　<b>'+(o.who?'三副':'兩副')+'</b>','rec'+(s.pair.includes(i)?' selected':''))).join('')
-  if(tests.length>1)b+=p('點兩筆紀錄放在一起比。它們能證明什麼？')+[['prove0','換了座位，沒有差別'],['prove1','換了餐具，沒有差別'],['prove2','換成聿舟坐，就多一副']].map(([k,v],i)=>btn(k,(s.proof&1<<i?'✓ ':'')+v,s.proof&1<<i?'selected':'')).join('')
+  if(tests.length>1)b+=p(compare())+[['prove0','聿舟換座位，照樣多一副'],['prove1','聿舟換餐具，照樣多一副'],['prove2','換成聿舟坐，就多一副']].map(([k,v],i)=>btn(k,(s.proof&1<<i?'✓ ':'')+v,s.proof&1<<i?'selected':'')).join('')
   break
  case 'end':t='第一章　完';b=p('第三位客人')+p('查看提示 '+s.tips+' 次\n額外發現 '+s.notes.filter(x=>x.startsWith('◇')).length+' 則')+btn('review','回看筆記')+btn('home','回標題')+btn('reset','重新試玩');break
  }
- return '<div class="veil"><section class="card" role="dialog" aria-modal="true">'+row('<h2>'+t+'</h2>',panel==='end'?'':btn('close','×','close'))+(warning?'<p role="status" class="clue warn">'+warning+'</p>':'')+b+'</section></div>'
+ return '<div class="veil"><section class="card" role="dialog" aria-modal="true">'+row('<h2>'+t+'</h2>',panel==='end'?'':btn('close','×','close'))+b+(warning?'<p role="status" class="clue warn">'+warning+'</p>':'')+'</section></div>'
 }
 // 扇軸：七圈線互相壓著，只有完全沒被壓住的那圈抽得動
 const LOOPS=[[0,129],[51,232],[103,283],[154,335],[206,25],[257,77],[309,180]],STACK=[3,6,1,4,0,5,2] // STACK 由下往上
@@ -340,13 +340,21 @@ function feel(i){
 以安：是不是底下墊了什麼？
 （她拿起自己面前的筷子。）`)}
 }
+// 選好兩筆後，先說清楚這兩次差在哪
+function compare(){
+ const [a,b]=s.pair.map(i=>s.tests[i])
+ if(!b)return a?'再點一筆，跟它放在一起比。':'點兩筆紀錄放在一起比。它們能證明什麼？'
+ const d=[['who','坐下的人'],['seat','座位'],['set','餐具']].filter(([v])=>a[v]!==b[v]).map(v=>v[1]),n=o=>o.who?'三副':'兩副'
+ return '不一樣的是：'+d.join('、')+'。\n結果：'+(n(a)===n(b)?'兩次都是'+n(a):'一次兩副，一次三副')+'。'
+}
 function prove(k){
+ if(s.proof&1<<k)return
  const [a,b]=s.pair.map(i=>s.tests[i]),name=['seat','set','who']
  if(!b)return fail('先點兩筆紀錄，放在一起比。')
  const d=name.filter(v=>a[v]!==b[v])
  if(d.length>1)return fail('這兩次不只換了一件事。分不出是哪一件造成的。')
  if(d[0]!==name[k])return fail('這兩次換的不是這個。')
- if(k<2&&!a.who)return fail('以安坐的時候本來就不會多。這兩次證明不了。')
+ if(k<2&&!a.who)return fail('這兩次坐的都是以安，本來就不會多。要請聿舟坐下，再換換看。')
  s.proof|=1<<k;s.pair=[];sfx('pencil')
  if(s.proof===7)act('person')
 }
@@ -841,7 +849,12 @@ game.addEventListener('click',e=>{
  if(!el||(talking?el.dataset.do!=='talk':panel&&!el.closest('.card')))return
  const was=panel,top=document.querySelector('.card')?.scrollTop||0
  wake();act(el.dataset.do);render();ambience()
- if(panel&&panel===was&&!warning)document.querySelector('.card').scrollTop=top
+ if(panel&&panel===was){
+  const card=document.querySelector('.card'),note=card.querySelector('.warn'),hit=card.querySelector('[data-do="'+el.dataset.do+'"]')
+  card.scrollTop=top
+  // 提示出現在下緣時，別蓋住剛按的按鈕
+  if(note&&hit)card.scrollTop+=Math.max(0,hit.getBoundingClientRect().bottom+12-note.getBoundingClientRect().top)
+ }
 })
 render()
 // 進場後在背景依序備好常用場景，換房間不閃黑
