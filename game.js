@@ -31,7 +31,7 @@ const steps=[
 ['02:14','看清楚桌上','空椅前面，放著什麼？','點桌上那截紅色的東西。'],
 ['02:14','靠近一點','他還沒發現以安。','點下面的「再靠近一點」。'],
 ['02:15','第三位客人','','']]
-const A='以安',Y='聿舟',key='nb-ch1-4',END=26
+const A='以安',Y='聿舟',stairsOnly=location.hash==='#stairs',key=stairsOnly?'nb-stairs':'nb-ch1-4',END=26
 const BOWLS='BG001+OBJ003+OBJ004+OBJ001+OBJ002'
 const T={two:'BG001+OBJ004+OBJ001+OBJ002+FX001+FX003',three:BOWLS+'+FX001+FX002+FX003',soup:BOWLS+'+OBJ005+FX002',done:'BG001+OBJ003+OBJ008',next:'BG001+X_next+OBJ001+OBJ002'}
 let s,home=true,panel='',view='',warning='',saved=true
@@ -1013,6 +1013,7 @@ game.addEventListener('click',e=>{
   if(note&&hit)card.scrollTop+=Math.max(0,hit.getBoundingClientRect().bottom+12-note.getBoundingClientRect().top)
  }
 })
+if(stairsOnly&&!s){start();home=true;Object.assign(s,{n:19,r:5,q:[]});s.x=newX(['basin','paper','mesh','bag','trace'])} // 試玩用：網址加 #stairs 直接從出門開始，存檔分開
 render()
 // 進場後在背景依序備好常用場景，換房間不閃黑
 addEventListener('load',()=>['BG002','X_leak','CG010','CG011','CG111','CG112','BG003','BG006','BG001','BG005','BG004','CG015','CG013','BG007','X_driver','OBJ021','OBJ024'].forEach(load))
