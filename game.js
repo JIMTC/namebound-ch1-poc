@@ -181,7 +181,7 @@ function modal(){
  let t,b=''
  const {n,cups,who,seat,set,tests,last}=s||{}
  switch(panel){
- case 'credits':t='製作與授權';b=p('寄名　第一部・第一章試玩版\n靜態插圖為本專案以 AI 圖像工具製作，走廊影子、草圖與紅線以程式繪製。\n雨聲與敲門為錄音，其餘音效由程式即時合成。')+'<p><a href="https://commons.wikimedia.org/wiki/File:Sound_of_rain.ogg" target="_blank" rel="noopener">Sound of rain</a> · Effib · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a><br><a href="https://commons.wikimedia.org/wiki/File:Door_knocker_audio.ogg" target="_blank" rel="noopener">Door knocker audio</a> · Mx. Granger · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0</a></p>'+p('錄音檔未修改，播放時依房間調整音量與悶度。');break
+ case 'credits':t='製作與授權';b=p('寄名　第一部・第一章試玩版\n靜態插圖為本專案以 AI 圖像工具製作，走廊影子、草圖與紅線以程式繪製。\n雨聲與敲門為錄音，其餘音效由程式即時合成。')+'<p><a href="https://commons.wikimedia.org/wiki/File:Rain_(1).ogg" target="_blank" rel="noopener">Rain (1)</a> · ezwa（pdsounds.org）· 公有領域<br><a href="https://commons.wikimedia.org/wiki/File:Door_knocker_audio.ogg" target="_blank" rel="noopener">Door knocker audio</a> · Mx. Granger · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0 1.0</a></p>'+p('雨聲經剪輯、濾波並接成循環。敲門聲只轉換格式。');break
  case 'reset':t='重頭開始？';b=p('將覆蓋這個瀏覽器的第一章進度。')+btn('start','確認重玩','main')+btn('close','取消');break
  case 'menu':t='第三位客人';b=p(saved?'已自動儲存在此瀏覽器。':'此瀏覽器無法儲存進度。')+btn('mute',s.mute?'開啟聲音':'關閉聲音')+btn('guide',s.guide?'隱藏互動點':'標示可互動處')+btn('help','玩法')+btn('credits','製作與授權')+btn('home','回標題');break
  case 'help':t='屋內探索';b=p('點場景裡的物件調查。點下方地名移動，點對話往下讀。')+p('點一下道具拿在手上，再點要使用的地方。再點一次道具就能放下。右下角可以查看細節。')+p('找不到路時，試試「提示」，或在選單開啟互動點。');break
@@ -612,7 +612,7 @@ function act(a){
  case 'bed':
   if(s.n===14){next('隔天傍晚。我看著他把兩副碗筷放上桌。');s.r=2;play(`#BLACK
 （凌晨一點，她關掉桌燈。他在沙發上睡著了，手機還握在手裡。）
-（隔天傍晚。雨停了，窗上還掛著水痕。）
+（隔天傍晚。雨小了，還沒停。）
 #CG022
 （她站在廚房門邊，看著聿舟把兩副碗筷分別放在靠窗和靠門的位置。）
 聿舟：林老師，這樣可以開飯了嗎？
@@ -641,7 +641,7 @@ function act(a){
   const top='X_hall_top+X_pair_short+X_curtain+'
   next('換了燈，拉上窗簾，搬走椅子。第三道影子還在。它站起來的時候，腳沒有碰到地。');s.r=5
   play(`#${top}X_sit
-（屋子裡忽然很安靜。）
+（雨聲好像遠了。）
 #${top}X_stand
 !rise
 （那道影子站了起來。它的腳離地有一個手掌高。）

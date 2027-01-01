@@ -78,24 +78,24 @@ function makeSound(ctx){
  for(const k in fx){const f=fx[k];fx[k]=()=>{vol=LOUD[k]||3.2;f();vol=1}}
  // 持續的底聲，只有音量會變
  function bed(src,type,freq){const f=ctx.createBiquadFilter(),g=ctx.createGain();f.type=type;f.frequency.value=freq;g.gain.value=0;src.connect(f);f.connect(g);g.connect(out);return{f,g,v:-1,
-  set(v,cut,time=1.2){if(cut)this.f.frequency.setTargetAtTime(cut,ctx.currentTime,.4);if(v===this.v)return;this.v=v;this.g.gain.cancelScheduledValues(ctx.currentTime);this.g.gain.setTargetAtTime(v,ctx.currentTime,time/3)}}}
+  set(v,cut,time=1.2){if(cut)this.f.frequency.setTargetAtTime(cut,ctx.currentTime,time/3);if(v===this.v)return;this.v=v;this.g.gain.cancelScheduledValues(ctx.currentTime);this.g.gain.setTargetAtTime(v,ctx.currentTime,time/3)}}}
  const noise=()=>{const s=ctx.createBufferSource();s.buffer=white;s.loop=true;s.start();return s}
  const mix=ctx.createGain(),rain=bed(mix,'lowpass',900),fan=bed(noise(),'lowpass',330)
  const dark=ctx.createGain(),tension=bed(dark,'lowpass',950)
  for(const [f,v] of [[73.4,.5],[77.8,.4],[110,.3],[146.8,.26],[220.6,.2],[233.1,.13]]){const o=ctx.createOscillator(),g=ctx.createGain(),l=ctx.createOscillator(),d=ctx.createGain();o.type='sawtooth';o.frequency.value=f;g.gain.value=v;l.frequency.value=.07+Math.random()*.12;d.gain.value=v*.5;l.connect(d);d.connect(g.gain);o.connect(g);g.connect(dark);o.start();l.start()}
  return{ctx,out,fx,rain,fan,tension,
-  feed(buffer){const s=ctx.createBufferSource();s.buffer=buffer||white;s.loop=true;const g=ctx.createGain();g.gain.value=buffer?1:.25;s.connect(g);g.connect(mix);s.start()},
+  feed(buffer){const s=ctx.createBufferSource();s.buffer=buffer;s.loop=true;s.connect(mix);s.start()},
   knock(buffer){const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=buffer;g.gain.value=.7;s.connect(g);g.connect(bus);s.start()}}
 }
-let sound=null,door=null,settle=0,where=''
+let sound=null,door=null
 const grab=f=>fetch(f).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>sound.ctx.decodeAudioData(b))
 function wake(){
  const C=window.AudioContext||window.webkitAudioContext
  if(!C)return
  if(!sound)try{
   sound=makeSound(new C())
-  grab('rain.ogg').then(b=>sound.feed(b),()=>sound.feed())
-  grab('door.ogg').then(b=>door=b,()=>{})
+  grab('rain.wav').then(b=>sound.feed(b),()=>{}) // 載不到就沒有雨聲，不拿雜訊代替
+  grab('door.wav').then(b=>door=b,()=>{})
  }catch{sound=null;return}
  if(sound.ctx.state!=='running'&&!document.hidden)sound.ctx.resume().catch(()=>{})
 }
@@ -105,21 +105,28 @@ function sfx(k){
  if(k==='knock')k='step'
  sound.fx[k]?.()
 }
-// 各房間聽到的雨：[音量, 悶的程度]。沒列出的房間聽不到。
-const RAIN={3:[.4,1500],0:[.28,800],1:[.22,650]}
+// 雨聲整章只有一軌，從不重播，只隨門窗遠近變大小和變悶：[音量, 悶的程度]
+const RAIN={3:[.036,1800],0:[.026,1100],1:[.022,1000],2:[.007,700],4:[.012,600],5:[.009,600]}
+function rainAt(){
+ const {n,r,q,flags}=s,pic=q[0]?.[2]||''
+ if(n>=END-1)return [0,500,pic==='BLACK'?.05:3] // 只有結尾切黑才全靜，中間的黑畫面雨照下
+ let [v,cut]=RAIN[r],t=3
+ if(flags.mom)v*=.75 // 臉盆墊了毛巾
+ if(n>=15)v*=.65 // 第二天雨小了
+ if(n>=23)v*=.7
+ if(n===24){v*=.25;t=8} // 午夜對空椅說話，雨慢慢退
+ if(/^CG001/.test(pic)){v*=.5;t=.3} // 抓腕，背景退讓
+ if(n===19&&/^(X_hall_top|CG026)/.test(pic)){v*=.15;t=2} // 影子站起，雨遠了
+ return [v,cut,t]
+}
 function ambience(){
  if(!sound)return
  const {n,r,mute,q,fan}=s||{},off=home||mute||document.hidden
  sound.out.gain.setTargetAtTime(off?0:1,sound.ctx.currentTime,.05)
- if(off){clearTimeout(settle);where='';return}
- const black=q[0]?.[2]==='BLACK',spot=n<15&&RAIN[r]?r+'':'' // 第二天雨停了
- if(spot!==where){
-  clearTimeout(settle);where=spot
-  if(spot){sound.rain.set(...RAIN[r]);settle=setTimeout(()=>sound.rain.set(RAIN[r][0]*.35,RAIN[r][1]*.7,5),9000)} // 進房先聽見，再退到背景
-  else sound.rain.set(0,0,.8)
- }
- sound.fan.set(n===1&&fan===0&&r===0?.2:0,0,.5)
- const t=black||n===END?0:n>=24?.085:n===23?(r===1?.07:.035):n===18?.06:n===10?.035:0
+ if(off)return
+ sound.rain.set(...rainAt())
+ sound.fan.set(n===1&&fan===0&&r===0?.045:0,0,.5)
+ const black=q[0]?.[2]==='BLACK',t=black||n===END?0:n>=24?.085:n===23?(r===1?.07:.035):n===18?.06:n===10?.035:0
  sound.tension.set(t,0,black||n===END?.05:2.5)
 }
 document.addEventListener('visibilitychange',()=>{if(sound){document.hidden?sound.ctx.suspend():sound.ctx.resume();ambience()}})
