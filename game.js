@@ -451,11 +451,12 @@ function act(a){
  if(/^set\d$/.test(a)){s.set=i;return}
  if(/^light\d$/.test(a)){
   const old=s.light;if(i===2&&old&4)return
-  s.light^=1<<i;sfx(['lamp','curtain','chair'][i])
+  const before=hall()
+  s.light^=1<<i;if(i!==2)sfx(['lamp','curtain'][i])
   if(s.flags['l'+i])return
   s.flags['l'+i]=1
   s.notes.push(['改開頂燈，兩人的影子縮到腳下。坐著的那道沒變。','拉上窗簾，車燈照不進來。坐著的那道還在。','椅子搬走了。那道影子還坐在原來的高度。'][i])
-  play('#'+hall()+'\n'+['（頂燈亮了，兩人的影子縮到腳下。）\n以安：它怎麼沒變？','（車燈從窗簾後滑過。）\n聿舟：窗戶關好了。','以安：你抓這邊。我不想走到它前面。\n（椅子搬開了。那個人還坐在原來的高度。）'][i]);return
+  play('#'+(i===2?before:hall())+'\n'+['（頂燈亮了，兩人的影子縮到腳下。）\n以安：它怎麼沒變？','（車燈從窗簾後滑過。）\n聿舟：窗戶關好了。','以安：這張椅子，你昨天不是說要搬回房間？\n聿舟：……搬到一半，我就睡著了。\n以安：你抓這邊。我不想走到它前面。\n#'+hall()+'\n!chair\n（椅子搬開了。那個人還坐在原來的高度。）'][i]);return
  }
  switch(a){
  case 'start':start();break
@@ -719,6 +720,8 @@ function act(a){
   if(s.inv.length){play(s.inv[0]===5||s.inv[0]===3?'（放好了。還有一件。）':'（碗倒扣在藍條紋布上。還有那雙筷子。）');break}
   next('青魚碗和綁了紅線的筷子，收在廚房最上層，底下墊了藍條紋布。');play(`#X_shelf_bowl
 （碗倒扣在最上層，魚尾朝外。綁了紅線的筷子就擱在旁邊。）
+（最上層太高。她是踩著房間那張舊木椅放上去的。）
+聿舟：椅子我等一下搬回去。
 聿舟：妳今天還要畫多久？
 以安：你困就先睡。
 聿舟：我等妳。
