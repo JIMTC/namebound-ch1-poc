@@ -64,7 +64,9 @@ function start(){
  s={n:0,r:3,q:[],inv:[],sel:0,notes:[],flags:{},fan:0,box:0,cups:0,temp:[0,0],light:0,who:0,seat:0,set:0,tests:[],wind:[],clues:['warm','memo'],board:{rice:['','','',''],set:['','','']},row:0,took:0,four:1,plan:{t:[2,1],a:[1,1],y:[4,2],p:[0,0],r:[3,0],small:0,turn:0,pick:''},rot:5,raise:0,tips:0,level:0,miss:0,mute:s?.mute||false,guide:false}
  home=false;panel='';view=''
  play(`#CG010
-（雨從遮雨棚破洞滴下來。三樓有人拿臉盆去接。）
+（雨還在下。三樓只剩一扇窗亮著。）
+#X_leak
+（窗框又滲水了。一滴一滴，落進書桌下的臉盆。）
 #CG011
 （林以安把一張房仲廣告翻到背面，補完陽台的欄杆。圓桌外面多了一個鉛筆畫的方框。）
 以安：周聿舟，你又改我的圖。
@@ -858,4 +860,4 @@ game.addEventListener('click',e=>{
 })
 render()
 // 進場後在背景依序備好常用場景，換房間不閃黑
-addEventListener('load',()=>['BG002','CG010','CG011','CG111','CG112','BG003','BG006','BG001','BG005','BG004','CG015','CG013','OBJ021','OBJ024'].forEach(load))
+addEventListener('load',()=>['BG002','X_leak','CG010','CG011','CG111','CG112','BG003','BG006','BG001','BG005','BG004','CG015','CG013','OBJ021','OBJ024'].forEach(load))
