@@ -24,7 +24,7 @@ const steps=[
 ['18:58','跟上聿舟的視線','他剛才一直看著走廊。','從客廳往走廊。'],
 ['19:05','看清楚牆上的影子','先弄清楚哪兩道影子是自己的，再看是什麼東西投出來的。','立燈亮著時，請兩個人各抬一次手。再換燈、拉窗簾、搬椅子，最後看那道影子。'],
 ['19:20','回到桌邊','以安想再擺一次碗筷。','經過客廳，回餐廳。'],
-['19:26','找出多一副碗筷的條件','每次只換一件事，才知道是哪件事造成的。','點兩筆紀錄放在一起比，再選它們能證明什麼。要證明某件事沒有關係，就要換了它，結果還是一樣多一副。','最少四次：以安坐、聿舟坐同一個位子、聿舟換座位、聿舟換碗。'],
+['19:26','找出多一副碗筷的條件','要弄清楚三件事：跟誰坐下、坐哪裡、用什麼碗，有沒有關係。只有四次機會。','跟前面試過的比，一次只換一樣，才知道是哪一件造成的。以安坐的時候不會多，看不出座位和碗有沒有關係。','第一次請以安坐，第二次只換成聿舟。後面兩次都讓聿舟坐，一次只換座位，一次只換碗。'],
 ['19:50','留住他','他還站在門邊，不敢坐下。','點餐桌右邊發亮的那張椅子，替他拉開。'],
 ['23:16','休息','明天再說吧。','點臥室的床。'],
 ['02:14','聿舟去哪了','門縫裡有光。','經過走廊和客廳，到餐廳。'],
@@ -36,6 +36,7 @@ const BOWLS='BG001+OBJ003+OBJ004+OBJ001+OBJ002'
 const T={two:'BG001+OBJ004+OBJ001+OBJ002+FX001+FX003',three:BOWLS+'+FX001+FX002+FX003',soup:BOWLS+'+OBJ005+FX002',done:'BG001+OBJ003+OBJ008',next:'BG001+X_next+OBJ001+OBJ002'}
 let s,home=true,panel='',view='',warning='',saved=true
 try{s=JSON.parse(localStorage.getItem(key))}catch{saved=false}
+if(s&&!s.four){s.tests=[];s.last=null;s.four=1} // 舊存檔：換座位改成四次，從頭試
 const people=[A,Y],seats=['靠窗','靠門'],sets=['白瓷碗','淺褐陶碗'],sides=['左邊的碗','中間的碗','右邊的碗']
 
 // 線索：推理板用。每個可能都要找到能推翻它的線索
@@ -60,7 +61,7 @@ function play(text){
 function next(note){if(note)s.notes.push(note);s.n++;s.level=0;s.sel=0;panel='';view=''}
 function fail(msg){warning=msg;s.miss++;sfx('tight')}
 function start(){
- s={n:0,r:3,q:[],inv:[],sel:0,notes:[],flags:{},fan:0,box:0,cups:0,temp:[0,0],light:0,who:0,seat:0,set:0,tests:[],wind:[],clues:['warm','memo'],board:{rice:['','','',''],set:['','','']},row:0,took:0,pair:[],proof:0,plan:{t:[2,1],a:[1,1],y:[4,2],p:[0,0],r:[3,0],small:0,turn:0,pick:''},rot:5,raise:0,tips:0,level:0,miss:0,mute:s?.mute||false,guide:false}
+ s={n:0,r:3,q:[],inv:[],sel:0,notes:[],flags:{},fan:0,box:0,cups:0,temp:[0,0],light:0,who:0,seat:0,set:0,tests:[],wind:[],clues:['warm','memo'],board:{rice:['','','',''],set:['','','']},row:0,took:0,four:1,plan:{t:[2,1],a:[1,1],y:[4,2],p:[0,0],r:[3,0],small:0,turn:0,pick:''},rot:5,raise:0,tips:0,level:0,miss:0,mute:s?.mute||false,guide:false}
  home=false;panel='';view=''
  play(`#CG010
 （雨從遮雨棚破洞滴下來。三樓有人拿臉盆去接。）
@@ -183,6 +184,9 @@ const pair=(f)=>s.tests.find(a=>s.tests.some(b=>f(a,b)))
 const byWho=()=>pair((a,b)=>same(a,b,'seat','set')&&a.who!==b.who)
 const bySeat=()=>pair((a,b)=>a.who&&b.who&&a.set===b.set&&a.seat!==b.seat)
 const bySet=()=>pair((a,b)=>a.who&&b.who&&a.seat===b.seat&&a.set!==b.set)
+// 四次內要弄清楚三件事：換人、換座位、換餐具
+const TRIES=4,FACTS=[['換個人坐，會不會不一樣？','換成聿舟坐，就多一副。'],['跟坐哪裡有關係嗎？','聿舟換了座位，還是多一副。'],['跟用什麼碗有關係嗎？','聿舟換了碗，還是多一副。']]
+const found=()=>[byWho(),bySeat(),bySet()]
 const seatArt=o=>'BG001+'+['OBJ017','OBJ018','OBJ019','OBJ020'][o.who*2+o.seat]
 const setArt=o=>o.set?'OBJ007':'OBJ001+OBJ002'
 const result=o=>seatArt(o)+(o.who?'+OBJ003':'')+'+'+setArt(o)
@@ -205,13 +209,14 @@ function modal(){
  case 'match':t='兩只碗底';b='<div class="pair"><figure>'+art('OBJ013')+'<figcaption>櫃子裡</figcaption></figure><figure><span style="transform:rotate('+s.rot*30+'deg)">'+art('OBJ013')+'</span><figcaption>聿舟手上</figcaption></figure></div>'+p('兩只碗底都有青魚。轉到同一個方向，才比得出來。')+row(btn('spin0','↺'),btn('spin1','↻'))+btn('fit','疊起來比對','main');break
  case 'cook':t='晚飯';b='<div class="pic cooker">'+art('CG019')+'</div>'+p('內鍋空著。今晚該煮幾杯？')+row(btn('less','－'),'<strong>'+cups+' 杯米</strong>',btn('plus','＋'))+btn('boil','加水，按下開關','main');break
  case 'test':t='再擺一次';b=btn('skiptest','跳過這題，繼續劇情 ›','skip')+'<div class="pic stage">'+layers(last?result(last):'BG001')+'</div>'
-  +row('<small>誰坐下</small>',...people.map((v,i)=>btn('who'+i,v,who===i?'selected':'',i&&!tests.length)))
-  +row('<small>座位</small>',...seats.map((v,i)=>btn('seat'+i,v,seat===i?'selected':'')))
-  +row('<small>餐具</small>',...sets.map((v,i)=>btn('set'+i,v,set===i?'selected':'')))
-  +p(tests.some(v=>same(v,{who,seat,set},'who','seat','set'))?'這種擺法試過了。換一樣再試。':'還沒試過這種擺法。按下面開始，才會記下來。')
-  +btn('run','清空桌面，擺兩副，數到十','main')
-  +(tests.length?'<h3>紀錄　'+tests.length+' 筆（新的在上面）</h3>':'')+tests.map((o,i)=>btn('rec'+i,people[o.who]+'　'+seats[o.seat]+'　'+sets[o.set]+'　／　<b>'+(o.who?'三副':'兩副')+'</b>','rec'+(s.pair.includes(i)?' selected':'')+(fresh===i?' fresh'+(warning?' known':''):''))).reverse().join('')
-  if(tests.length>1)b+=p(compare())+[['prove0','聿舟換座位，照樣多一副'],['prove1','聿舟換餐具，照樣多一副'],['prove2','換成聿舟坐，就多一副']].map(([k,v],i)=>btn(k,(s.proof&1<<i?'✓ ':'')+v,s.proof&1<<i?'selected':'')).join('')
+  +(tests.length<TRIES?
+   row('<small>誰坐下</small>',...people.map((v,i)=>btn('who'+i,v,who===i?'selected':'',i&&!tests.length&&!s.flags.count)))
+   +row('<small>座位</small>',...seats.map((v,i)=>btn('seat'+i,v,seat===i?'selected':'')))
+   +row('<small>餐具</small>',...sets.map((v,i)=>btn('set'+i,v,set===i?'selected':'')))
+   +btn('run','擺兩副，數到十（還剩 '+(TRIES-tests.length)+' 次）','main')
+  :p('四次用完了，還有事情沒弄清楚。跟前面試過的比，一次只換一樣，才知道是哪一件造成的。'+(tests.filter(v=>!v.who).length>1?'以安坐的時候換哪裡都是兩副，要看座位和碗，得請聿舟坐。':''))+btn('again','收掉，重新試四次','main'))
+  +'<h3>要弄清楚的事　'+found().filter(Boolean).length+'／3</h3><ul class="facts">'+FACTS.map(([ask,ans],i)=>found()[i]?'<li class="known">✓ '+ans+'</li>':'<li>？ '+ask+'</li>').join('')+'</ul>'
+  +(tests.length?'<h3>試過的擺法</h3>':'')+tests.map((o,i)=>'<div class="rec'+(fresh===i?' fresh'+(warning?' known':''):'')+'">'+people[o.who]+'　'+seats[o.seat]+'　'+sets[o.set]+'　／　<b>'+(o.who?'三副':'兩副')+'</b></div>').reverse().join('')
   break
  case 'end':t='第一章　完';b=p('第三位客人')+p('查看提示 '+s.tips+' 次\n額外發現 '+s.notes.filter(x=>x.startsWith('◇')).length+' 則')+btn('review','回看筆記')+btn('home','回標題')+btn('reset','重新試玩');break
  }
@@ -342,29 +347,12 @@ function feel(i){
 以安：是不是底下墊了什麼？
 （她拿起自己面前的筷子。）`)}
 }
-// 選好兩筆後，先說清楚這兩次差在哪
-function compare(){
- const [a,b]=s.pair.map(i=>s.tests[i])
- if(!b)return a?'再點一筆，跟它放在一起比。':'點兩筆紀錄放在一起比。它們能證明什麼？'
- const d=[['who','坐下的人'],['seat','座位'],['set','餐具']].filter(([v])=>a[v]!==b[v]).map(v=>v[1]),n=o=>o.who?'三副':'兩副'
- return '不一樣的是：'+d.join('、')+'。\n結果：'+(n(a)===n(b)?'兩次都是'+n(a):'一次兩副，一次三副')+'。'
-}
-function prove(k){
- if(s.proof&1<<k)return
- const [a,b]=s.pair.map(i=>s.tests[i]),name=['seat','set','who']
- if(!b)return fail('先點兩筆紀錄，放在一起比。')
- const d=name.filter(v=>a[v]!==b[v])
- if(d.length>1)return fail('這兩次不只換了一件事。分不出是哪一件造成的。')
- if(d[0]!==name[k])return fail('這兩次換的不是這個。')
- if(k<2&&!a.who)return fail('這兩次坐的都是以安，本來就不會多。要請聿舟坐下，再換換看。')
- s.proof|=1<<k;s.pair=[];sfx('pencil')
- if(s.proof===7)act('person')
-}
 function run(){
- const {who,seat,set}=s,o={who,seat,set},pic='#'+result(o)+'\n',f=s.flags,had=[byWho(),bySeat(),bySet()]
- s.last=o;sfx(who?'odd':'put')
+ const {who,seat,set}=s,o={who,seat,set},pic='#'+result(o)+'\n',f=s.flags,had=found()
+ if(s.tests.length>=TRIES)return
  fresh=s.tests.findIndex(v=>same(v,o,'who','seat','set'))
- if(fresh>=0){warning='這種擺法已經記過了，結果一樣。換人、座位或餐具再試。';return}
+ if(fresh>=0){warning='這種擺法試過了，不算次數。換一樣再試。';return}
+ s.last=o;sfx(who?'odd':'put')
  fresh=s.tests.push(o)-1
  if(s.tests.length===1&&!f.count){f.count=1;play(pic+`（以安坐下。聿舟站在門框外，手搭著門邊。）
 以安：十下。你幫我數。
@@ -382,10 +370,16 @@ function run(){
  if(!had[0]&&byWho())play(pic+'@120\n以安：椅子沒換過。你坐下，它才來。')
  if(!had[1]&&bySeat())play(pic+'@136\n聿舟：換到這邊也是。')
  if(!had[2]&&bySet())play(pic+(set?'（兩只淺褐色的碗中間，多了一只白瓷碗。）':'（換回白瓷碗，中間還是多了一只。）'))
+ const now=found()
+ FACTS.forEach(([,ans],i)=>{if(now[i]&&!had[i])s.notes.push(ans)})
+ if(now.every(Boolean))return act('person')
+ if(now.some((v,i)=>v&&!had[i]))return
+ if(s.tests.length>=TRIES)return
+ if(!who&&s.tests.some(v=>v!==o&&!v.who))warning='以安坐，換哪裡都是兩副。要看座位或碗有沒有關係，得請聿舟坐。'
+ else if(s.tests.length>1)warning='跟前面任何一次比，都不只換了一樣。這次看不出是哪一件造成的。'
 }
 function act(a){
- warning=''
- if(a!=='talk')fresh=-1
+ if(a!=='talk'){warning='';fresh=-1}
  const i=Number(a.slice(-1))
  if(/^pull\d$/.test(a)){
   if(stuck(i)){s.wind.pop();return fail('被別圈壓住了。一扯，剛才抽掉的那圈又縮了回去。')}
@@ -397,8 +391,6 @@ function act(a){
   const b=s.board[thinking()],k=a.slice(5),j=b.indexOf(k);if(j>=0)b[j]='';if(j!==s.row)b[s.row]=k
   const e=b.indexOf('');if(j!==s.row&&e>=0)s.row=e
   sfx('pencil');return}
- if(/^rec\d$/.test(a)){s.pair=s.pair.includes(i)?s.pair.filter(v=>v!==i):[...s.pair.slice(-1),i];return}
- if(/^prove\d$/.test(a))return prove(i)
  if(/^cell\d\d$/.test(a))return planCell(Number(a.slice(-2)))
  if(/^rub\d$/.test(a)){
   if(i===0)return fail('以安「不行。一人一張，少一張都不行。」')
@@ -784,6 +776,7 @@ function act(a){
 @120
 以安：好。`);break
  case 'run':run();break
+ case 'again':s.tests=[];s.last=null;s.notes=s.notes.filter(v=>!FACTS.some(f=>f[1]===v));sfx('put');break
  case 'skiptest':if(s.n===20)act('person');break
  case 'person':
   next('在家裡試過的兩個位置、兩種碗，只要坐下的是聿舟，就會多一副。');play(`@120
