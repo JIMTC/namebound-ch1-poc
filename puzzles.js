@@ -40,7 +40,11 @@ function riceArt(){const {water}=zx(),y=v=>178-v*34
   +(water?'<rect x="66" y="'+y(water/2)+'" width="168" height="'+(190-y(water/2))+'" fill="#8fc7d2" opacity=".42"/>':'')
   +[1,2,3,4].map(i=>'<path d="M198 '+y(i)+'h30" stroke="#222" stroke-width="3"/><path d="M212 '+(y(i)+17)+'h16" stroke="#222" stroke-width="2"/><text x="186" y="'+(y(i)+6)+'" font-size="17" fill="#222" text-anchor="middle">'+i+'</text>').join(''))}
 // 玄關：三袋飲料
-const BAGS=[['聿舟手上那袋','▒28',['少冰','少冰'],'沒拆過'],['鞋櫃上那袋','5▒8',['少冰','正常冰'],'撕開過'],['鄰居手上那袋','52▒',['少冰','正常冰'],'沒拆過']]
+const ORDERS=[['聿舟','528','少冰＋正常冰'],['回收阿姨','582','少冰＋少冰'],['五樓學生','285','去冰＋正常冰'],['四樓伯伯','825','少冰＋正常冰']]
+const BAGS=[['甲','▒▒5','鞋櫃上'],['乙','5▒▒','聿舟手上'],['丙','▒8▒','鞋櫃上'],['丁','▒2▒','阿姨手上']]
+const bags=()=>zx().bags||=[-1,-1,-1,-1]
+function bagArt(i){const clear=i===2,cup=(x,ice)=>'<path d="M'+x+' 62h24l-3 44h-18z" fill="#c98b4a"/><path d="M'+(x-2)+' 58h28v5h-28z" fill="#ece5d2"/>'+Array.from({length:ice},(_,k)=>'<rect x="'+(x+4+k%2*9)+'" y="'+(66+(k>>1)*10)+'" width="7" height="7" fill="#e6f1f0" opacity=".9" transform="rotate(12 '+(x+8)+' 70)"/>').join('')
+ return '<svg viewBox="0 0 120 124"><path d="M42 42q-4-32 18-32t18 32" fill="none" stroke="#bfc9c5" stroke-width="5"/><path d="M20 40h80l7 76H13z" fill="#aebbb7" opacity=".42" stroke="#dbe4e0" stroke-width="2"/>'+cup(32,clear?0:3)+cup(65,clear?6:3)+(clear?'':'<path d="M20 52h80l5 62H15z" fill="#c3cecb" opacity=".9"/><path d="M34 60v20M52 56v32M72 62v24M90 58v18" stroke="#eef5f3" stroke-width="2" opacity=".6"/>')+'<rect x="30" y="'+(clear?28:74)+'" width="60" height="24" fill="#f3ead0"/><text x="60" y="'+(clear?46:92)+'" text-anchor="middle" font-size="19" fill="#2a211a">'+BAGS[i][1]+'</text></svg>'}
 // 客廳：電扇網罩
 function meshArt(){const r=zx().mesh
  return svgBox(300,300,'<rect width="300" height="300" fill="#33261a"/><circle cx="150" cy="150" r="106" fill="#211a13" stroke="#8a7040" stroke-width="5"/><path d="M118 40v-14M182 40v-14" stroke="#e6bc82" stroke-width="6" stroke-linecap="round"/><circle cx="150" cy="270" r="7" fill="#000" stroke="#e6bc82" stroke-width="3"/>'
@@ -86,9 +90,14 @@ const PZ={
    if(v[1])return fail('這面是房仲廣告。畫在另外一面。')
    if(v[0])return fail('膠帶接不上。窗格的影子也跟紙上的線錯開了。')
    solve('paper')}},
- bag:{t:'誰拿錯了？',hints:['一袋一袋看，只要有一項不合就不是。','聿舟手上那袋兩杯都少冰。鞋櫃上那袋，封條被撕開過。','是鄰居手上那袋。'],
-  body:()=>'<div class="memos"><p>聿舟的訂單\n尾碼 <b>528</b>　共兩杯\n一杯少冰、一杯正常冰\n封條沒有拆過</p></div>'+p('袋子被雨淋濕，號碼糊了。哪一袋才是聿舟的？')+BAGS.map((v,i)=>zb('bag',i,'<b>'+v[0]+'</b><small>尾碼 '+v[1]+'　'+v[2].join('＋')+'　封條'+v[3]+'</small>','claim')).join(''),
-  act(a){if(a==='0')return fail('號碼後兩碼對，可是兩杯都是少冰。這袋是別人的。');if(a==='1')return fail('飲料對，可是封條撕開過。這袋有人喝過了。');sfx('put');solve('bag')}},
+ bag:{t:'四袋飲料',hints:['先別急著找聿舟的。每個號碼，都寫下它可能是哪幾張訂單。','只有丙袋看得到裡面：一杯沒有冰塊，一杯冰塊很多。丙袋可能是 582 或 285，哪張訂單是這樣？','丙是 285。所以甲只能是 825，丁只能是 528，乙就是 582。'],
+  body:()=>'<div class="memos"><p>'+ORDERS.map(v=>'<b>'+v[1]+'</b>　'+v[0]+'　'+v[2]).join('\n')+'</p></div>'+p('店員把四袋掛在同一支鉤子上，號碼被雨淋糊了。把每一袋對回訂單，才知道誰拿錯。')+'<div class="bags">'+BAGS.map((v,i)=>'<div>'+bagArt(i)+'<small>'+v[0]+'　'+v[2]+'</small>'+zb('bag',i,bags()[i]<0?'哪一張？':ORDERS[bags()[i]][1]+' '+ORDERS[bags()[i]][0],bags()[i]<0?'':'selected')+'</div>').join('')+'</div>'+p('點按鈕換訂單。袋子起霧，只有丙袋看得到裡面。')+zb('bag','ok','就這樣分','main'),
+  act(a){const b=bags();if(a!=='ok'){b[a]=(b[a]+2)%5-1;return sfx('put')}
+   if(b.includes(-1))return fail('還有袋子沒對到訂單。')
+   if(new Set(b).size<4)return fail('有兩袋寫了同一張訂單。一張訂單只有一袋。')
+   const off=b.findIndex((v,i)=>[...BAGS[i][1]].some((c,k)=>c!=='▒'&&c!==ORDERS[v][1][k]));if(off>=0)return fail(BAGS[off][0]+'袋露出來的數字，跟 '+ORDERS[b[off]][1]+' 對不起來。')
+   if(b.join()!=='3,1,2,0')return fail('號碼都說得通。可是丙袋裡，有一杯完全沒有冰塊。')
+   sfx('bowl');solve('bag')}},
  mesh:{t:'裝回網罩',hints:['電扇上緣有兩個缺口，下面有一個螺孔。','兩個掛鉤要朝上。','轉到掛鉤朝上，先掛上緣，再壓下緣。'],
   body:()=>p('網罩有兩個掛鉤和一個螺絲孔。轉對方向，再想好先扣哪一邊。')+meshArt()+row(zb('mesh','l','↺'),zb('mesh','r','↻'))+row(zb('mesh','top','先掛上緣'),zb('mesh','low','先壓下緣')),
   act(a){const x=zx();if(a==='l'||a==='r'){x.mesh=(x.mesh+(a==='r'?1:3))%4;return sfx('put')}

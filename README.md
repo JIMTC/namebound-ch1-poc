@@ -10,4 +10,12 @@
 封面與 `art/` 內插圖為本專案以 AI 圖像工具製作，僅供本試玩版呈現。走廊影子與陽台草圖以程式繪製，少數特寫由既有圖片拼合修補（檔名以 X_ 開頭）。
 - `sfx/` 為真人錄音剪輯，來自共用音效庫（stephan、chocoholic、thore，pdsounds.org 經 Wikimedia Commons，公有領域）。其餘音效由 `sound.js` 即時合成，可用同名檔替換。
 - rain.wav 剪自 ezwa 的 [Rain (1)](https://commons.wikimedia.org/wiki/File:Rain_(1).ogg)（pdsounds.org，公有領域），取 8～35 秒，去低頻轟聲與高頻嘶聲、攤平音量、接成 23 秒無縫循環。共用音效庫編號 `amb_rain`。
-
+- 影子音效來自 Freesound，授權皆為 CC0 1.0，剪輯並調整音量後使用：
+  - crack1：[Bone Cracking.wav](https://freesound.org/people/bewareofkites20/sounds/147993/)，bewareofkites20
+  - crack2～4：[Bone Breaks (celery snaps)](https://freesound.org/people/ericnorcross81/sounds/574752/)，ericnorcross81
+  - heart：[heartbeat-60bpm.wav](https://freesound.org/people/loudernoises/sounds/332821/)，loudernoises
+  - breath：[Creepy Breath2](https://freesound.org/people/Tommi3426/sounds/353150/)，Tommi3426
+  - drag：[R18-34-Drag Body Across Floor.wav](https://freesound.org/people/craigsmith/sounds/481862/)，craigsmith
+  - whisper：[Ghost Whispers](https://freesound.org/people/IENBA/sounds/656439/)，IENBA
+  - scream：[Jumpscare](https://freesound.org/people/qubodup/sounds/814050/)，qubodup
+  - scream：[Woman Scream Distorted](https://freesound.org/people/courtneyeck/sounds/673427/)，courtneyeck

@@ -67,6 +67,17 @@ function makeSound(ctx){
   dread(){boom(.45);[146.8,155.6,220,233].forEach((f,i)=>tone(.075,3.6,f,{attack:.5+i*.12,to:f*1.03,type:'sawtooth',lp:1100,space:.7,trem:5}));tone(.05,3,1480,{at:.4,attack:.9,to:1397,space:1})},
   // 影子站起來
   rise(){boom(.85);[220,233,311,330,466,494].forEach((f,i)=>tone(.085,3.3,f,{attack:.05+i*.05,to:f*1.19,type:'sawtooth',lp:2600,space:.6,trem:9+i}));hiss(.13,2.4,700,{attack:.9,to:3800,q:1.4,space:.6});boom(.5,1.5)},
+  // 影子用：骨節、心跳、貼近耳邊的吸氣、拖行、低語、尖叫、耳鳴
+  crack(){const n=5+Math.random()*4|0;for(let i=0;i<n;i++){const at=i*.021+Math.random()*.02;hiss(.95,.014,1500+Math.random()*2600,{at,attack:.001,q:1.6,space:.25});tone(.28,.03,260+Math.random()*160,{at,type:'triangle'})}tone(.3,.09,130,{to:70})},
+  heart(){for(const t of [0,.95,1.8,2.55])for(const [d,p] of [[0,.6],[.2,.42]]){tone(p,.2,105,{at:t+d,to:48});tone(p*.5,.1,190,{at:t+d,to:90,type:'triangle'})}},
+  breath(){hiss(.34,1.1,900,{attack:.85,to:2300,q:2.2,space:.3});hiss(.26,1.3,1700,{at:1.35,attack:.12,to:520,q:2.4,space:.4});for(let i=0;i<9;i++)tone(.05,.05,88+Math.random()*14,{at:1.45+i*.1,type:'sawtooth',lp:900})},
+  drag(){hiss(.42,.62,420,{attack:.12,to:760,q:3});for(let i=0;i<10;i++)tone(.09,.07,74+Math.random()*26,{at:i*.055,type:'sawtooth',lp:800});boom(.45,.05)},
+  whisper(){for(let v=0;v<3;v++)for(let i=0;i<5;i++)hiss(.17,.075+Math.random()*.06,1300+Math.random()*2600,{at:v*.05+i*.125+Math.random()*.04,attack:.02,q:4,space:.5})},
+  scream(){boom(1.1);hiss(.8,.85,2600,{attack:.005,to:4600,q:.7,space:.5});[740,786,1108,1175,1480,1568].forEach((f,i)=>tone(.13,1.15,f*.72,{attack:.012,to:f*(1.28+i*.02),type:'sawtooth',lp:5600,space:.7,trem:23+i*3}));[92.5,98].forEach(f=>tone(.22,1,f,{attack:.01,type:'sawtooth',lp:900}));boom(.9,.2)},
+  after(){tone(.05,4.5,3120,{attack:.15});tone(.03,4.5,3310,{attack:.2});tone(.1,4,58,{attack:.8,type:'triangle',space:.3});hiss(.13,1.6,620,{at:.7,attack:.9,to:380,q:3,space:.5})},
+  // 抬手學人：手臂一節一節抬，最後歪頭
+  mimic(){boom(.4);for(const ms of [900,1300,1700,2100,2900])later(ms,'crack');later(3000,'breath')},
+  neck(){tone(.07,2.6,61,{attack:.5,type:'sawtooth',lp:500,trem:7});for(const ms of [650,800,960])later(ms,'crack');later(1150,'whisper')},
   // 踩到塑膠袋：一大把碎脆聲，再慢慢彈回
   bag(){for(let i=0;i<70;i++){const x=Math.pow(Math.random(),1.7);hiss((.5+Math.random()*.5)*(1-x*.72),.012+Math.random()*.035,2400+Math.random()*5200,{at:x*1.15,attack:.001,q:1+Math.random()*3})}hiss(.35,.3,4200,{attack:.012,type:'highpass'});tone(.2,.09,95)},
   // 他回頭
@@ -74,7 +85,7 @@ function makeSound(ctx){
   cut(){const g=bus.gain,t=ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+.04);g.setValueAtTime(0,t+4);g.linearRampToValueAtTime(1,t+4.1)}
  }
  // 生活聲整體拉高，讓手機喇叭也聽得到；驚嚇音維持原設計
- const LOUD={grab:1.2,dread:1.3,rise:1,turn:1,odd:1,cut:1,bag:1.9,buzz:1.6,lid:1.8,latch:1.8,hum:1.6,chair:1.9,click:2}
+ const LOUD={crack:1.1,heart:1.2,breath:1.3,drag:1.2,whisper:1.4,scream:1,after:1,mimic:1,neck:1.2,grab:1.2,dread:1.3,rise:1,turn:1,odd:1,cut:1,bag:1.9,buzz:1.6,lid:1.8,latch:1.8,hum:1.6,chair:1.9,click:2}
  for(const k in fx){const f=fx[k];fx[k]=()=>{vol=LOUD[k]||3.2;f();vol=1}}
  // 持續的底聲，只有音量會變
  function bed(src,type,freq){const f=ctx.createBiquadFilter(),g=ctx.createGain();f.type=type;f.frequency.value=freq;g.gain.value=0;src.connect(f);f.connect(g);g.connect(out);return{f,g,v:-1,
@@ -88,7 +99,7 @@ function makeSound(ctx){
   once(buffer){const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=buffer;g.gain.value=.8;s.connect(g);g.connect(bus);s.start()}}
 }
 let sound=null
-const takes={},TAKES=['knock','latch','lid','bowl','put','stick','cloth','thread','tool','chair'] // 真人錄音，sfx/ 內同名檔
+const takes={},TAKES=['knock','latch','lid','bowl','put','stick','cloth','thread','tool','chair','crack1','crack2','crack3','crack4','heart','breath','drag','whisper','scream'] // 真人錄音，sfx/ 內同名檔
 const grab=f=>fetch(f).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>sound.ctx.decodeAudioData(b))
 function wake(){
  const C=window.AudioContext||window.webkitAudioContext
@@ -100,9 +111,12 @@ function wake(){
  }catch{sound=null;return}
  if(sound.ctx.state!=='running'&&!document.hidden)sound.ctx.resume().catch(()=>{})
 }
+// 畫面還停在同一張才響，玩家點過去就算了
+const later=(ms,k)=>{const pic=s.q[0]?.[2];setTimeout(()=>s?.q[0]?.[2]===pic&&sfx(k),ms)}
 function sfx(k){
  if(!sound||s?.mute)return
- if(takes[k])return sound.once(takes[k])
+ const real=takes[k==='crack'?'crack'+(1+Math.random()*4|0):k]
+ if(real)return sound.once(real)
  if(k==='knock')k='step'
  sound.fx[k]?.()
 }
