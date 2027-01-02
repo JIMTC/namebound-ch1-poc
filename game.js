@@ -240,7 +240,7 @@ function modal(){
  const {n,cups,who,seat,set,tests,last}=s||{}
  if(PZ[panel]){t=PZ[panel].t;b=pzBody(panel)}
  switch(panel){
- case 'credits':t='製作與授權';b=p('寄名　第一部・第一章試玩版\n靜態插圖為本專案以 AI 圖像工具製作，走廊影子、草圖與紅線以程式繪製。\n雨、敲門、開箱、碗筷、椅子、布料等為真人錄音，影子的驚悚音效取自 Freesound，其餘短音由程式合成。')+'<p><a href="https://commons.wikimedia.org/wiki/File:Rain_(1).ogg" target="_blank" rel="noopener">Rain (1)</a> · ezwa（pdsounds.org）· 公有領域</p>'+p('物件錄音：stephan、chocoholic、thore（pdsounds.org，經 Wikimedia Commons）· 公有領域。錄音均經剪輯並調整音量。\n影子音效：bewareofkites20、ericnorcross81、loudernoises、Tommi3426、craigsmith、IENBA、qubodup、courtneyeck（freesound.org）· CC0 1.0。');break
+ case 'credits':t='製作與授權';b=p('寄名　第一部・第一章試玩版\n靜態插圖為本專案以 AI 圖像工具製作，走廊影子、草圖與紅線以程式繪製。\n雨、敲門、開箱、碗筷、椅子、布料等為真人錄音，影子的驚悚音效取自 Freesound，其餘短音由程式合成。\n人物配音為 AI 合成語音（Google Gemini 3.8 Flash TTS），虛構聲線，試音中，只有部分台詞。')+'<p><a href="https://commons.wikimedia.org/wiki/File:Rain_(1).ogg" target="_blank" rel="noopener">Rain (1)</a> · ezwa（pdsounds.org）· 公有領域</p>'+p('物件錄音：stephan、chocoholic、thore（pdsounds.org，經 Wikimedia Commons）· 公有領域。錄音均經剪輯並調整音量。\n影子音效：bewareofkites20、ericnorcross81、loudernoises、Tommi3426、craigsmith、IENBA、qubodup、courtneyeck（freesound.org）· CC0 1.0。');break
  case 'reset':t='重頭開始？';b=p('將覆蓋這個瀏覽器的第一章進度。')+btn('start','確認重玩','main')+btn('close','取消');break
  case 'menu':t='第三位客人';b=p(saved?'已自動儲存在此瀏覽器。':'此瀏覽器無法儲存進度。')+btn('mute',s.mute?'開啟聲音':'關閉聲音')+btn('guide',s.guide?'隱藏互動點':'標示可互動處')+btn('help','玩法')+btn('credits','製作與授權')+btn('home','回標題');break
  case 'help':t='屋內探索';b=p('點場景裡的物件調查。點下方地名移動，點對話往下讀。')+p('點一下道具拿在手上，再點要使用的地方。再點一次道具就能放下。右下角可以查看細節。')+p('有些道具可以組合。先點一件，再點另一件。')+p('找不到路時，試試「提示」，或在選單開啟互動點。');break
@@ -1009,7 +1009,7 @@ game.addEventListener('click',e=>{
  const talking=!home&&s.q.length
  if(!el||(talking?el.dataset.do!=='talk':panel&&!el.closest('.card')))return
  const was=panel,top=document.querySelector('.card')?.scrollTop||0
- wake();act(el.dataset.do);render();ambience()
+ wake();act(el.dataset.do);render();ambience();voice()
  if(panel&&panel===was){
   const card=document.querySelector('.card'),note=card.querySelector('.warn'),hit=card.querySelector('.fresh')||card.querySelector('[data-do="'+el.dataset.do+'"]')
   card.scrollTop=top

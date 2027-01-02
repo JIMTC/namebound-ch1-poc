@@ -7,6 +7,7 @@
 劇情依逐句劇本 v03。改台詞請找 `game.js` 內的 `play(...)`：`#` 換圖片、`@` 換表情、`!` 放音效、`（）` 寫動作、`人名：` 寫台詞。
 
 ## 素材
+- `vo/` 為 AI 合成語音（Google Gemini 3.8 Flash TTS，虛構聲線，不是真人錄音），試音階段，目前只有第一章部分台詞。
 封面與 `art/` 內插圖為本專案以 AI 圖像工具製作，僅供本試玩版呈現。走廊影子與陽台草圖以程式繪製，少數特寫由既有圖片拼合修補（檔名以 X_ 開頭）。
 - `sfx/` 為真人錄音剪輯，來自共用音效庫（stephan、chocoholic、thore，pdsounds.org 經 Wikimedia Commons，公有領域）。其餘音效由 `sound.js` 即時合成，可用同名檔替換。
 - rain.wav 剪自 ezwa 的 [Rain (1)](https://commons.wikimedia.org/wiki/File:Rain_(1).ogg)（pdsounds.org，公有領域），取 8～35 秒，去低頻轟聲與高頻嘶聲、攤平音量、接成 23 秒無縫循環。共用音效庫編號 `amb_rain`。
