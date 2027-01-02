@@ -2,9 +2,9 @@
 // 騎樓第二題：紙箱和麵粉。第三排鞋印只在玻璃裡，地上永遠是空的。
 // 狀態 s.x.fl：on 紙箱鋪在哪一格（-1 沒鋪）　flour 撒過粉了　hit 踩下去了
 Object.assign(items,{
- 24:['攤平的紙箱','IT_card','放在裡側，還是乾的。'],
- 25:['半包麵粉','IT_flour','過期的。早餐店拿來吸地上的油。'],
- 26:['撒了麵粉的紙箱','IT_cardf','平平的一層。要拿穩，不能晃。']})
+ 24:['攤平的紙箱','IT_card','靠裡面放，沒有淋到雨。'],
+ 25:['半包麵粉','IT_flour','過期的麵粉。早餐店拿來吸地上的油。'],
+ 26:['撒了麵粉的紙箱','IT_cardf','上面撒了一層麵粉。拿的時候不能晃。']})
 const FL=()=>s.x.fl
 const fling=()=>s.n===19&&s.x.trip===4&&!!FL() // 鞋印題解完，還沒走
 // 近景座標：玻璃底邊在 FY。地上離玻璃 d，倒影就在另一邊
@@ -28,7 +28,7 @@ Object.assign(GLYPH,{
  X_aStep:()=>svgAll(dent(),'stepin'),
  X_step:()=>svgAll(dent())})
 const taken=k=>has(k)||!!FL()&&(k===24?FL().on>=0||has(26):!!FL().flour)
-COMBO['24+25']=()=>{s.sel=0;play('聿舟：先鋪好再撒。走兩步就灑光了。')}
+COMBO['24+25']=()=>{s.sel=0;play('聿舟：先把紙箱鋪好再撒，不然走兩步就灑光了。')}
 const STEP='BG014+X_track+X_sheet'
 function arcadeStart(){s.r=7;s.x.fl={on:-1,flour:0,hit:0};s.sel=0;panel='';view=''}
 function arcadeScene(){ // 大場景的熱區
@@ -43,30 +43,29 @@ function arcadeAct(a){if(!s||home||!fling()||s.q.length)return false
    if(sel===25){f.flour=1;lose(25);judge(c,'#BG014+X_track+X_sheet+X_aPour\n!flour\n（她抖著紙袋，薄薄撒了一層。）\n');return true}
    gain(f.flour?26:24);f.on=-1;sfx('cloth');return true}
   if(sel===24||sel===26){lose(sel);f.on=c;sfx('put');if(sel===26)judge(c,'');return true}
-  if(sel===25){s.sel=0;play('#BG014+X_track+X_sheet+X_aPaste\n!flour\n（麵粉一落地，就吸了水，糊成一團。）\n以安：地太濕了。要先墊個乾的。');return true}
-  play(f.on>=0?'（濕濕的地磚。紙箱鋪在旁邊。）':'（濕濕的地磚，什麼都沒有。）\n以安：要墊個乾的，再撒粉。它踩下來才看得到。');return true}
+  if(sel===25){s.sel=0;play('#BG014+X_track+X_sheet+X_aPaste\n!flour\n（麵粉一落地，就吸了水，糊成一團。）\n以安：地太濕了。下面要墊個乾的東西。');return true}
+  play(f.on>=0?'（濕濕的地磚。紙箱鋪在旁邊。）':'（濕濕的地磚，什麼都沒有。）\n以安：下面墊個乾的，再撒麵粉。它一踩就看得到。');return true}
  switch(a){
- case 'steps':view='steps';if(!s.flags.steps){s.flags.steps=1;play('#BG014+X_track\n（鞋印從樓梯口過來，到柱子旁邊，轉了個身。）\n（再走兩步，就沒有了。）\n以安：下一步會踩在哪裡？')}return true
- case 'seeTrack':play(s.sel?'（隔著玻璃，碰不到那邊。要放在這邊的地上。）':'（一步跟一步，都一樣遠。左腳，右腳，左腳。）\n（靠近柱子的那兩個，腳尖轉了方向。）');return true
+ case 'steps':view='steps';if(!s.flags.steps){s.flags.steps=1;play('#BG014+X_track\n（鞋印從樓梯口走到柱子旁邊。現在多了兩步，是往回走的。）\n以安：它還在動。下一步會踩在哪裡？')}return true
+ case 'seeTrack':play(s.sel?'（那是玻璃裡的倒影，碰不到。東西要放在外面的地上。）':'（左腳、右腳輪流踩，每一步都一樣遠。）\n（靠近柱子的那兩個，腳尖朝著另一邊。）');return true
  case 'takeFlour':gain(25);sfx('cloth');play('（早餐店的麵粉，還剩半包。）');return true
- case 'takeCard':gain(24);sfx('put');play('（回收阿姨綁好的紙箱。她抽了一片，是乾的。）');return true}
+ case 'takeCard':gain(24);sfx('put');play('（回收阿姨綁好的紙箱。她抽了一片，摸起來是乾的。）');return true}
  return false}
 // 鋪好、撒好，就等它踩下一步
 function judge(c,lead){const f=FL(),pic='#'+STEP+'\n'
- if(c){s.miss++;play(lead+pic+'（數到十。地上的麵粉是平的。玻璃裡的，也是平的。）\n'
-   +(c>3?'以安：它轉過身了。腳尖朝的是另一邊。':c>1?'聿舟：它一步沒有跨這麼遠。':'聿舟：最後那一步是左腳。再來，要換右腳。')
+ if(c){s.miss++;play(lead+pic+'（等了一會。地上和玻璃裡的麵粉，都沒有動。）\n'
+   +(c>3?'以安：它已經轉身了，應該會往另一邊走。':c>1?'聿舟：太遠了，它一步跨不到這裡。':'聿舟：它剛剛踩的是左腳，下一步應該是右腳。')
    +(s.flags.movecard?'':'\n〔操作〕點鋪好的紙箱，可以拿起來換位置。'));s.flags.movecard=1;return}
  f.hit=1;s.x.trip=5;s.r=5;s.inv=[];s.sel=0;view='';s.x.done.push('flour')
  s.notes.push('照鞋印的間隔，在下一步的地方鋪紙箱、撒麵粉。玻璃裡的麵粉被踩了一腳。地上的，一直是平的。')
- play(lead+pic+`（一、二、三……）
-（地上的麵粉，動也沒動。）
+ play(lead+pic+`（等了一會。地上的麵粉沒有動。）
 #${STEP}+X_aStep
 !press
-（玻璃裡的麵粉，陷下去了。先是腳跟，再是腳尖。）
+（玻璃裡的麵粉，慢慢陷下去。先是腳跟，再是腳尖。）
 #${STEP}+X_step
-（她低頭。腳邊這一片，還是平的。）
+（她低頭看。腳邊的麵粉還是平的。）
 @119
-以安：……它還在走。
+以安：……它就在我們旁邊。
 #${STEP}+X_step
 !dread
 （腳尖朝著樓梯口。）

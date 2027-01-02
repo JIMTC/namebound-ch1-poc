@@ -236,47 +236,31 @@ function bolt(sel){const t=ST()
  if(sel===13){view='bend';s.sel=0;return play('（衣架太寬，卡在鐵條上，穿不過去。）\n以安：拉直就過得去了。')}
  if(sel!==14){if(sel)return play(sel===9?'（光照得到鐵閂。就在外面，手搆不到。）':'（搆不到。）')
   play(s.flags.bolt?'（差一個手掌。要又細又長，穿得過鐵條的。）':'#BG013\n（鐵閂在門外。她把手伸出鐵條，指尖差了一個手掌。）\n以安：要有個又細又長的東西，勾得到它。'+(t.took.includes(13)?'':'\n聿舟：鐵絲之類的？剛才二樓窗邊，有東西一直在敲玻璃。'));s.flags.bolt=1;return}
- t.pull++
- if(t.pull===1)play(`#X_aTug
-!screw
-（鉤子碰到鐵閂，滑開了。）
-!foot1
-（樓上，三樓的位置，有人踩下第一階。）
-聿舟：再一次。`)
- else if(t.pull===2)play(`#X_aTug
-!screw
-（勾住了。鐵閂動了一半，鏽住。）
-!foot2
-（腳步下到二樓。不急，一階，一階。）
-@120
-以安：不要回頭。數給我聽。
-@136
-聿舟：……還有一層。`)
- else{lose(14);solve('exit')}}
+ t.pull=3;lose(14);solve('exit')}
 
-// 扳衣架：三下，每一下都看得到鐵絲變形
+// 扳衣架：點一下，鐵絲連續變形到好
 const WIRE=[
  [[140,64],[134,46],[150,34],[167,46],[160,68],[150,86],[36,152],[44,164],[256,164],[264,152],[150,86]],
  [[92,40],[84,54],[98,64],[92,82],[76,104],[66,128],[80,158],[130,166],[200,152],[232,112],[248,70]],
  [[24,120],[48,121],[72,119],[96,120],[120,121],[146,119],[172,120],[198,121],[224,120],[250,119],[278,120]],
  [[24,120],[52,121],[80,119],[108,120],[136,121],[164,119],[192,120],[222,120],[246,112],[248,92],[230,88]]]
 const GRIP=[[[134,74],[166,74]],[[70,118],[240,104]],[[60,120],[246,120]],[[60,120],[246,98]]] // 兩隻手抓的位置
-const BENDS=[['扭開絞住的地方','脖子的地方，兩股鐵絲絞在一起。',150,80],['往兩邊拉直','鬆開了。抓住兩頭，往外拉。',150,140],['把前端彎成鉤','直了。最前面還要有個鉤。',252,118]]
+const BEND=['把衣架拉直','細鐵絲，用力就扳得動。',150,90]
 const wireAt=(a,b,k)=>WIRE[a].map((v,i)=>v.map((n,j)=>n+(WIRE[b][i][j]-n)*k+(j?Math.sin(k*Math.PI)*(i%2?7:-5):0)))
 const curve=p=>'M'+p[0]+p.slice(1,-1).map((v,i)=>{const n=p[i+2];return 'Q'+v+' '+(v[0]+n[0])/2+' '+(v[1]+n[1])/2}).join('')+'L'+p.at(-1)
 let bendFrom=-1,bendBusy=false
-function bendArt(){const n=ST().bend,b=BENDS[n]
+function bendArt(){const b=ST().bend<3&&BEND
  return '<div class="wirebox"><svg viewBox="0 0 300 220" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="w1" stroke="#000" stroke-opacity=".5" stroke-width="7" transform="translate(3 7)"/><path class="w2" stroke="#4d5150" stroke-width="5.5"/><path class="w3" stroke="#a9b0ad" stroke-width="3"/><path class="w4" stroke="#f1f5f2" stroke-width="1" transform="translate(-.6 -.9)"/></svg>'+im('X_handL','hand l')+im('X_handR','hand r')+'</div>'
   +(b?'<p class="tell">'+b[1]+'</p><button class="hit grab" aria-label="'+b[0]+'" data-do="twist" style="left:'+b[2]/3+'%;top:'+(31+b[3]*.1875)+'%;width:36%;height:15%">'+MARK+'</button>':'')}
 function bendPaint(){const box=game.querySelector('.wirebox');if(!box)return
  const n=ST().bend,from=bendFrom<0?n:bendFrom,still=matchMedia('(prefers-reduced-motion: reduce)').matches,t0=performance.now();bendFrom=-1
- const draw=k=>{const d=curve(wireAt(from,n,k));box.querySelectorAll('path').forEach(v=>v.setAttribute('d',d))
-  ;['.l','.r'].forEach((c,i)=>{const h=box.querySelector(c),g=j=>GRIP[from][i][j]+(GRIP[n][i][j]-GRIP[from][i][j])*k;h.style.left=g(0)/3+'%';h.style.top=g(1)/2.2+'%';h.style.opacity=from===n?0:Math.min(1,Math.sin(k*Math.PI)*4)})}
+ const draw=e=>{const u=e*(n-from),a=Math.min(n-1,from+Math.floor(u)),k=from===n?1:u-(a-from),d=curve(from===n?wireAt(n,n,1):wireAt(a,a+1,k));box.querySelectorAll('path').forEach(v=>v.setAttribute('d',d))
+  ;['.l','.r'].forEach((c,i)=>{const h=box.querySelector(c),g=j=>from===n?GRIP[n][i][j]:GRIP[a][i][j]+(GRIP[a+1][i][j]-GRIP[a][i][j])*k;h.style.left=g(0)/3+'%';h.style.top=g(1)/2.2+'%';h.style.opacity=from===n?0:Math.min(1,Math.sin(e*Math.PI)*6)})}
  if(from===n||still){draw(1);bendBusy=false;if(still&&from!==n)bendDone();return}
  bendBusy=true;box.parentNode.classList.add('bending')
- const tick=()=>{if(!box.isConnected){bendBusy=false;return}const k=Math.min(1,(performance.now()-t0)/1000),e=k<.5?2*k*k:1-(2-2*k)**2/2;draw(e);if(k<1)return requestAnimationFrame(tick);bendBusy=false;box.parentNode.classList.remove('bending');bendDone()}
+ const tick=()=>{if(!box.isConnected){bendBusy=false;return}const k=Math.min(1,(performance.now()-t0)/(560*(n-from))),e=k<.5?2*k*k:1-(2-2*k)**2/2;draw(e);if(k<1)return requestAnimationFrame(tick);bendBusy=false;box.parentNode.classList.remove('bending');bendDone()}
  tick()}
-function bendStep(){const t=ST();if(bendBusy||t.bend>2)return;bendFrom=t.bend++;sfx('wire');if(t.bend===3){lose(13);gain(14)}}
+function bendStep(){const t=ST();if(bendBusy||t.bend>2)return;bendFrom=t.bend;t.bend=3;lose(13);gain(14);sfx('wire')}
 function bendDone(){if(ST().bend<3)return;setTimeout(()=>{if(view!=='bend'||s.q.length)return;view='';play('聿舟：夠長了。試試看。');render()},650)}
 // 提示只看現在缺哪一步
 function stairHint(){const t=ST()
@@ -294,6 +278,6 @@ function stairHint(){const t=ST()
   if(!has(12))return has(11)?['','做一個垂下去的東西','紅線太輕了。','把鎖頭跟紅線組合在一起。']:['','做一個垂下去的東西','紅線太輕，要綁個重的。','看看回收阿姨家的鞋架底下。','點二樓鞋架底下的鎖頭，再跟紅線組合。']
   return ['','找出真的二樓','樓層牌可以換，窗外的招牌換不了。','找雨鞋那一家，而且早餐店招牌跟窗戶一樣高。','在那一層點「綁了鎖頭的紅線」，再點樓梯中間的縫。']}
  if(!s.flags.bolt&&!has(14))return ['','打開鐵門','門閂在外面那一側。','先伸手試試看，差多遠。','點門外的鐵閂。']
- return has(14)?['','打開鐵門','鐵閂在門外，鉤子勾得到。','拿著鐵絲鉤，點門外的鐵閂。沒勾開就再勾。']
-  :has(13)?['','打開鐵門','衣架太寬，穿不過鐵條。','拿著衣架點鐵閂，再照著發亮的地方把它拉直、彎出鉤子。']
+ return has(14)?['','打開鐵門','鐵閂在門外，鉤子勾得到。','拿著鐵絲鉤，點門外的鐵閂。']
+  :has(13)?['','打開鐵門','衣架太寬，穿不過鐵條。','拿著衣架點鐵閂，再點發亮的地方，把它拉直。']
   :['','打開鐵門','手伸得出去，就是差一點。','二樓的窗框上掛著一支衣架。','按「回二樓」，點窗框上的衣架，再下來。']}
