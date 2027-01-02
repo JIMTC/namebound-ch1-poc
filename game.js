@@ -130,6 +130,7 @@ function scene(){
  let pic,a='',acts=''
  if(view==='box19'){const v=boxScene();pic=v.pic;a=v.a}else
  if(view==='win'||view==='sofa'){const v=roomView();pic=v.pic;a=v.a}else
+ if(view==='steps'){const v=arcadeView();pic=v.pic;a=v.a}else
  if(view==='fan'){
   pic=fan===3?(RM().hung?'X_fan_locked':'CG018b'):['CG015','CG016','CG017','','X_fan_locked','CG031'][fan]
   if(fan===0)a=hit('guard','電扇網罩',52,31,68,40)+hit('plug','插頭',8,68,20,14)
@@ -185,7 +186,7 @@ function scene(){
  }else if(r===6){
   const v=stairScene();pic=v.pic;a=v.a;acts=v.acts||''
  }else if(r===7){
-  pic='BG012';a=s.x.trip>3?hit('prints','玻璃',...SPOT.glass,MARK):''
+  pic='BG012+X_arc';a=s.x.trip>3?arcadeScene():''
  }else{
   pic='BG004'
   if(n===4)a+=hit('door','大門',38,49,34,50,MARK)
@@ -373,7 +374,7 @@ const PLATE=()=>{const v=land();return '<text x="174" y="668" font-size="27" fil
 const stairPic=k=>'BG011'+(LANDS[k].shoe?'+X_st_shoes':'')+(LANDS[k].sign?'+X_st_sign':'')+'+X_plate'+k
 for(let k=0;k<4;k++)GLYPH['X_plate'+k]=()=>{const old=s.x.land;s.x.land=k;const o=GLYPH.X_plate();s.x.land=old;return o}
 function look(i){const v=land();play([v.d===2?'（門牌尾數是 2。）':'（門牌尾數是 3。跟他們家一樣。）',v.shoe?'（大人和小孩的雨鞋，還有一袋空瓶。是回收阿姨家。）':'（兩雙拖鞋。她的那雙，鞋頭朝外。）',v.sign?'（早餐店的招牌跟窗戶一樣高，光直接照進來。）':'（早餐店的招牌在很下面，要低頭才看得到。）','（樓層牌寫著「'+v.f+'」。螺絲是鬆的。）'][i])}
-function tripHint(){const x=s.x,rh=roomHint();if(rh)return rh
+function tripHint(){const x=s.x,rh=roomHint()||arcadeHint();if(rh)return rh
  if(s.n===18&&s.light===7&&s.raise===3)return isDone('trace')?['','看清楚是哪一道','燈、窗、椅子都動過了。有一道影子從來沒有變。','點坐著的那道影子。']:['','比對兩張描圖','人會動，牆不會動。','按「比對描圖」，把門框和牆腳線疊在一起。']
  if(s.n!==19||x.trip>4)return
  return x.trip<2?stairHint():[,['','看清楚玻璃裡的地上','地上的鞋印，比兩個人多。','點騎樓的玻璃，把不是他們的鞋印點出來。']][x.trip-3]
@@ -406,36 +407,24 @@ const solved={
 #BG013+X_aOpen
 !cut
 （門開了。她拉著他跨出去。身後什麼聲音都沒有。）
-#BG012
+#BG012+X_arc
 （騎樓下有人收雨傘。鐵捲門降了一半。以安聽見車聲，才把聿舟的手放開。）
 聿舟：出來了。
 以安：我們剛才到底在幾樓？
 （旁邊有一整面玻璃，映著他們剛才走過的地面。）`)},
- prints(){s.r=5;s.x.trip=5;s.inv=[];s.sel=0;s.notes.push('玻璃裡有第三排鞋印，停在聿舟背後。回頭看，地上只有兩排。');play(`#CG033
+ prints(){arcadeStart();s.notes.push('玻璃裡有第三排鞋印，停在聿舟背後。回頭看，地上只有兩排。');play(`#CG033
 !dread
 （第三排停在聿舟背後的柱腳。）
-#BG012
+#BG012+X_arc
 （她回頭。地上只有兩排。）
-#CG033
-（玻璃映出聿舟低頭看著手機。通話鍵上是「媽」。）
 @119
-以安：別打了。我不敢帶它去她那裡。
+以安：停在那裡……是走了，還是還站著？
 @136
-聿舟：那去哪？
+聿舟：看不到，要怎麼知道？
 @120
-以安：回去。那副碗筷到底是跟著哪一個，我要親眼看。
-#BG004
-（沿原路回到三樓。她牽著他跨過門檻，沒讓他一個人留在外面。）
-@120
-以安：每次都是我們兩個坐一起，才多出一副。這次分開坐，就知道它跟著誰。
+以安：等它再踩一步。要有東西，留得住腳印。
 @136
-聿舟：那我先坐。
-@120
-以安：我先。你站門口，幫我看著桌子。
-@137
-聿舟：……好。不對勁就馬上起來。
-@120
-以安：好。`)}
+聿舟：早餐店都拿過期的麵粉吸地上的油。鐵捲門旁邊應該有。`)}
 }
 function extra(flag,note,text){s.flags[flag]=true;s.notes.push('◇ '+note);play(text)}
 const talk1=[`#CG005
@@ -514,7 +503,7 @@ function act(a){
  if(a!=='talk'){warning='';fresh=-1}
  if(a.startsWith('z_'))return pzAct(a)
  if(/^look\d$/.test(a))return look(+a[4])
- if(stairAct(a)||roomAct(a))return
+ if(stairAct(a)||roomAct(a)||arcadeAct(a))return
  const i=Number(a.slice(-1))
  if(/^pull\d$/.test(a)){
   if(stuck(i)){s.wind.pop();return fail('被別圈壓住了。一扯，剛才抽掉的那圈又縮了回去。')}

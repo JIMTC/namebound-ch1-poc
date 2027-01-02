@@ -79,6 +79,7 @@ function roomScene(r){ // 疊在原本場景上的道具與熱區
  if(r===0&&n===1&&s.fan===3&&!v.hung&&!has(19))a+=hit('sofa','沙發底下',48,51,42,8,SPARK)
  if(r===5&&n===4&&!gone(20))a+=hit('takeTowel','牆上的擦手巾',90,46,13,17,s.flags.bag?SPARK:'')
  if(r===7&&s.x.trip===3)a+=hit('glass','玻璃',...SPOT.glass,s.sel?GLINT:'')+hit('ground','騎樓的地面',50,84,80,16,s.sel?GLINT:SPARK)
+ if(r===7&&s.x.trip===3)a+=hit('seeFlour','鐵捲門邊的紙袋',70.5,51.2,13,8)+hit('seeCard','柱子旁的紙箱',84,54.5,15,10)
  return a}
 // 畫在底圖上的東西，拿走後補上空位。房間和過場都走這裡
 const PATCH={BG002:[[15,'X_nobasin'],[16,'X_noglass'],[22,'X_nopencil'],['drip','X_nodrip']],BG009:[[15,'X_night']],BG004:[[20,'X_nocloth']]}
@@ -122,10 +123,12 @@ function roomAct(a){const v=s&&!home&&s.x&&!s.q.length?RM():0;if(!v)return false
   if(!v.t1&&s.raise===3){v.need=1;play('（椅子上那道，到底是什麼東西的影子？）\n以安：先描下來，等一下才比得出來。描圖紙跟鉛筆，在我書桌上。');return true}
   if(s.light===7&&s.raise===3&&!v.t2){play('以安：再描一張。跟剛才那張疊起來比。');return true}
   return false
+ case 'seeFlour':play('（早餐店的麵粉，還剩半包。過期的拿來吸地上的油。）');return true
+ case 'seeCard':play('（回收阿姨綁好的紙箱。靠著裡側，沒有淋到雨。）');return true
  case 'glass':if(s.x.trip!==3)return false
   play(sel===9?'（光打在玻璃上，只照見她自己的臉。）\n以安：不是照這裡。':'（玻璃映著身後的地面。黑黑的，什麼都看不清楚。）\n以安：剛才那些腳步聲……地上應該有鞋印。');return true
  case 'ground':if(sel!==9){play(sel?'（這個不會發光。地上還是黑黑的。）':'（磨石子地濕濕的。路燈太高，照不出什麼。）\n聿舟：光要貼著地照。濕的地方會反光。');return true}
-  lose(9);s.x.trip=4;play(`#BG012+X_aLow
+  lose(9);s.x.trip=4;play(`#BG012+X_arc+X_aLow
 !torch
 （她蹲下來，把手電筒平放在地上。光貼著地面掃過去。玻璃裡，鞋印一個一個亮起來。從樓梯口，一路走到這裡。）
 @119

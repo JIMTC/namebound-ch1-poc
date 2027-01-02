@@ -82,6 +82,8 @@ const heel=(v,at,space)=>{tone(v,.16,98,{at,to:52,space});hiss(v*.7,.07,620,{at,
   // 樓梯間：沒電還在響的收音機、鎖頭落地、一層層下來的腳步
   radio(){hiss(.3,1.9,2100,{attack:.1,to:1500,q:.9});for(let i=0;i<16;i++)tone(.045+Math.random()*.05,.06+Math.random()*.1,330+Math.random()*420,{at:.25+i*.095,attack:.01,type:'sawtooth',lp:1500});for(let i=0;i<6;i++)hiss(.35,.03,4200,{at:Math.random()*1.8,attack:.001})},
   unscrew(){for(let i=0;i<6;i++){hiss(.22,.13,1500-i*90,{at:.45+i*.2,attack:.03,q:5});tone(.05,.09,640-i*25,{at:.45+i*.2,type:'sawtooth',lp:1600})}tone(.14,.25,2500,{at:1.75});tone(.08,.2,3300,{at:1.85})},
+  flour(){for(let i=0;i<9;i++)hiss(.07+Math.random()*.05,.11,3600+Math.random()*1500,{at:.3+i*.11,attack:.03,q:.8})},
+  press(){hiss(.3,.5,520,{at:.9,attack:.12,to:260,q:1.2});tone(.22,.5,88,{at:.9,attack:.06,to:52});hiss(.26,.42,700,{at:1.45,attack:.1,to:300,q:1.2})},
   torch(){for(const at of [.35,.6]){tone(.16,.08,420,{at});hiss(.2,.05,1500,{at,q:3})}for(let i=0;i<4;i++)hiss(.13,.07,2400,{at:.85+i*.09,q:5});hiss(.5,.03,2300,{at:1.3,q:2});tone(.25,.04,400,{at:1.3})},
   roll(){for(let i=0;i<9;i++){tone(.16,.09,130+Math.random()*40,{at:i*.14,type:'triangle'});hiss(.13,.11,520,{at:i*.14,attack:.03})}tone(.2,.12,210,{at:1.3})},
   wire(){for(let i=0;i<5;i++)tone(.05,.16,900+i*170+Math.random()*80,{at:i*.16,attack:.04,to:1250+i*190,type:'sawtooth',lp:3200});hiss(.1,.7,3400,{attack:.2,to:4600,q:5});tone(.12,.3,1900,{at:.9})},
