@@ -226,3 +226,6 @@ div.rec{margin-top:7px;border:1px solid var(--edge);text-align:center}
 .lowbeam b{inset:0;filter:none;background:linear-gradient(90deg,#ffe9b0cc 75%,#ffe9b044);clip-path:polygon(75% 71%,100% 52%,100% 79%,75% 74%);animation:show 1s .4s both;mix-blend-mode:screen}.lowbeam svg{inset:0;width:100%;height:100%}.lowbeam .pr{animation:show .4s both}.lowbeam .t{left:57%;top:67%;width:20%;transform:rotate(-158deg);animation:slidein .5s both}
 @keyframes slidein{from{translate:-100% 20%}}
 @media(prefers-reduced-motion:reduce){.drip,.flow path{animation:none!important}}
+/* 紅線一圈一圈繞上筷子 */
+.marking svg{left:19%;top:28%;width:62%}.marking path[stroke="#a8322b"]{stroke-dasharray:150;stroke-dashoffset:150;animation:markwrap 1.2s .25s ease-in-out forwards}@keyframes markwrap{to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.marking path[stroke="#a8322b"]{animation:none;stroke-dashoffset:0}}

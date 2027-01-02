@@ -76,7 +76,10 @@ function stairScene(){
 }
 const SP3={bolt:[72,48,32,16]}
 
-const NOPE=()=>play('（這個在這裡用不上。）')
+// 用錯時說出差在哪裡
+const NOPE=(at,k)=>play(({
+ rail:{9:'（光照在扶手上。木頭磨得發亮，'+(ST().proof?'沒有別的東西。）':'上面什麼記號都沒有。）'),11:'（鎖頭掛不住，一放就滑下去。要能綁的。）',12:'（綁在這裡，只會掛在扶手邊。要垂得到底下才有用。）',13:'（衣架掛在扶手上，風一吹就掉。要能綁緊的。）'},
+ gap:{9:'（光往下照，照不到底。得有東西真的垂下去。）',13:'（衣架太輕，還沒下去就卡在扶手中間。）'}})[at][k]||'（太大了，放不進去。）')
 function stairAct(a){ // 回傳 true 表示已處理
  if(!s||s.n!==19)return false
  if(s.x.trip===0&&a==='out'){leaveHome();return true}
@@ -187,12 +190,12 @@ function rail(sel){const t=ST(),k=s.x.land
  if(t.tie===k){t.tie=-1;gain(10);return sfx('thread')}
  if(sel===10){if(t.proof)return play('（記號做過了。同一條樓梯，一直在繞。）')
   t.tie=k;t.off=0;lose(10);play('#'+stairPic(k)+'+X_beam+X_aTie\n!thread\n（紅線繞上扶手，她打了一個結。）\n以安：一直往下走。再看到它，就是繞回來了。');return}
- if(sel)return NOPE()
+ if(sel)return NOPE('rail',sel)
  play('（木頭扶手磨得發亮。摸過去，涼的。）')}
 function gap(sel){const t=ST(),k=s.x.land
  if(sel===10)return play('（線飄在半空，被風吹得亂轉。太輕了，要綁個重的。）')
  if(sel===11)return play('聿舟：直接丟下去，就拿不回來了。')
- if(sel!==12)return sel?NOPE():play('（扶手跟扶手中間，一道手掌寬的縫。光照下去，照不到底。）')
+ if(sel!==12)return sel?NOPE('gap',sel):play('（扶手跟扶手中間，一道手掌寬的縫。光照下去，照不到底。）')
  s.sel=0;s.flags.gap=1
  if(k!==3){const n=t.miss=(t.miss||0)+1;s.miss++;return play(`#CG043+X_aDrop
 !thread
@@ -278,6 +281,7 @@ function bendDone(){if(ST().bend<3)return;setTimeout(()=>{if(view!=='bend'||s.q.
 // 提示只看現在缺哪一步
 function stairHint(){const t=ST()
  if(s.x.trip===0)return ['','離開這間屋子','鞋子穿好了。','點大門。']
+ if(t.g===1&&!s.flags.dark&&!has(7))return ['','下樓','停電了，什麼都看不見。','先試著往下走，再看看地上哪裡有光。','點往下的樓梯。']
  if(t.g===1)return !has(7)?['','找到光','家裡有手電筒。','聿舟說，上次停電她趴在床上用過。','回家裡，到臥室，看看床底下。']
   :t.open?['','讓手電筒亮起來','手電筒缺的東西，已經拿到了。','先點電池，再點手電筒，組合在一起。']
   :has(1)?['','找到電池','黑暗裡，有一樣東西還亮著。','地上的收音機還有電。','回樓梯間點回收袋，拿著起子點收音機背面的螺絲。']
@@ -289,6 +293,7 @@ function stairHint(){const t=ST()
    :['','確認是不是在繞圈','繼續走走看。有一層的扶手上，多了東西。','在門口有回收袋的那一層，點扶手上的紅線。']
   if(!has(12))return has(11)?['','做一個垂下去的東西','紅線太輕了。','把鎖頭跟紅線組合在一起。']:['','做一個垂下去的東西','紅線太輕，要綁個重的。','看看回收阿姨家的鞋架底下。','點二樓鞋架底下的鎖頭，再跟紅線組合。']
   return ['','找出真的二樓','樓層牌可以換，窗外的招牌換不了。','找雨鞋那一家，而且早餐店招牌跟窗戶一樣高。','在那一層點「綁了鎖頭的紅線」，再點樓梯中間的縫。']}
+ if(!s.flags.bolt&&!has(14))return ['','打開鐵門','門閂在外面那一側。','先伸手試試看，差多遠。','點門外的鐵閂。']
  return has(14)?['','打開鐵門','鐵閂在門外，鉤子勾得到。','拿著鐵絲鉤，點門外的鐵閂。沒勾開就再勾。']
   :has(13)?['','打開鐵門','衣架太寬，穿不過鐵條。','拿著衣架點鐵閂，再照著發亮的地方把它拉直、彎出鉤子。']
   :['','打開鐵門','手伸得出去，就是差一點。','二樓的窗框上掛著一支衣架。','按「回二樓」，點窗框上的衣架，再下來。']}

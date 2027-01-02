@@ -52,6 +52,7 @@ const WALL='M318 452V985H622',STAND1='M330 955V640q0-40 10-52-14-52 14-62 26 8 1
 const tracing=a=>'<i class="fxs tracing"><svg viewBox="0 0 900 1600"><rect x="300" y="430" width="340" height="575" fill="#dfe9df" opacity=".34" stroke="#fff" stroke-opacity=".5"/></svg><svg class="ln" viewBox="0 0 900 1600" fill="none" stroke="#f4efe0" stroke-linecap="round" stroke-linejoin="round">'+[WALL,...a].map((d,i)=>'<path class="wrap" pathLength="1" d="'+d+'" stroke-width="4" style="animation-delay:'+(.2+i*.45)+'s"/>').join('')+'</svg>'+im('IT_pencil','t')+'</i>'
 Object.assign(GLYPH,{
  X_aPair:act_('tying',im('IT_trace','t')+im('IT_pencil','c')+im('IT_tracing','done')),
+ X_aMark:()=>'<i class="fxs marking">'+sticks(1)+'</i>',
  X_aTape:act_('taping','<svg viewBox="0 0 300 300"><rect x="62" y="60" width="180" height="180" fill="#e9dfc6" transform="rotate(-1 150 150)"/><g fill="none" stroke="#4a443d" stroke-width="3"><path d="M84 88h136v104H84zM96 82v12M112 82v12M128 82v12M144 82v12M160 82v12M176 82v12"/><circle cx="152" cy="142" r="22"/></g><g fill="#d9cc9c" stroke="#00000030"><rect class="s1" x="90" y="48" width="38" height="20"/><rect class="s2" x="230" y="160" width="20" height="38"/><rect class="s3" x="150" y="230" width="38" height="20"/></g></svg>'),
  X_aFall:act_('falling',im('IT_screw','c')),
  X_aSweep:act_('sweeping',im('IT_screw','c')+im('IT_ruler','t')),
@@ -123,7 +124,7 @@ function roomAct(a){const v=s&&!home&&s.x&&!s.q.length?RM():0;if(!v)return false
   return false
  case 'glass':if(s.x.trip!==3)return false
   play(sel===9?'（光打在玻璃上，只照見她自己的臉。）\n以安：不是照這裡。':'（玻璃映著身後的地面。黑黑的，什麼都看不清楚。）\n以安：剛才那些腳步聲……地上應該有鞋印。');return true
- case 'ground':if(sel!==9){play(sel?'（用不上。）':'（磨石子地濕濕的。路燈太高，照不出什麼。）\n聿舟：光要貼著地照。濕的地方會反光。');return true}
+ case 'ground':if(sel!==9){play(sel?'（這個不會發光。地上還是黑黑的。）':'（磨石子地濕濕的。路燈太高，照不出什麼。）\n聿舟：光要貼著地照。濕的地方會反光。');return true}
   lose(9);s.x.trip=4;play(`#BG012+X_aLow
 !torch
 （她蹲下來，把手電筒平放在地上。光貼著地面掃過去。玻璃裡，鞋印一個一個亮起來。從樓梯口，一路走到這裡。）
@@ -133,12 +134,29 @@ function roomAct(a){const v=s&&!home&&s.x&&!s.q.length?RM():0;if(!v)return false
  return false}
 
 function roomHint(){const v=RM(),{n}=s
+ if(n===1&&isDone('basin')&&isDone('paper')){const f=s.fan
+  if(!f)return ['','找出客廳喀噠聲的來源','聲音跟風向有關。','先讓電扇停下來。','點電扇，再點插頭。']
+  if(f===1)return has(1)?['','打開網罩','網罩底下有一顆十字螺絲。','點物品欄的十字起子，再點網罩。']:['','打開網罩','網罩鎖著一顆十字螺絲。','工具箱收在電視櫃裡，櫃門沒關緊。','點客廳右邊的電視櫃，打開工具箱拿起子。']
+  if(f===2)return ['','把線抽出來','七圈線疊在一起，要從最上面那圈開始。','每個交叉點都看一下，誰壓著誰。','一路都壓在別人上面的，才抽得動。']
+  if(f>3)return ['','試試看還響不響','網罩鎖緊了，插頭還在地上。','點電扇，再點插頭。']}
  if(n===1&&!isDone('basin'))return !has(15)&&v.slot[15]===undefined||!has(16)&&v.slot[16]===undefined?['','接住漏水','窗縫有兩個地方在漏，要兩個東西接。','房間裡能裝水的，地上一個，桌上一個。','先點窗框，再拿臉盆和水杯。']
   :['','接住漏水','從上面兩道水開始，一格一格往下看。','木條往哪邊低，水就往哪邊滑。水多的那邊要用大的接。','水杯放第 '+(waterTo(WET[0])+1)+' 道，臉盆放第 '+(waterTo(WET[1])+1)+' 道。']
  if(n===1&&!isDone('paper'))return s.flags.taped?['','把畫紙貼回去','翻到畫圖那面，再對桌上的膠帶痕。','點畫紙。題目裡也有「給我提示」。']:['','把畫紙貼回去','舊膠帶不黏了。','紙膠帶在床頭櫃上，檯燈旁邊。','拿紙膠帶，點畫紙。']
  if(n===1&&s.fan===3&&!isDone('mesh'))return v.hung?['','把網罩鎖緊','網罩掛好了，還沒鎖。','拿起子，點網罩。']:has(19)?['','裝回網罩','螺絲找到了。','拿小螺絲，點拆下來的網罩。']
   :['','找回螺絲','螺絲滾進沙發底下了。','手搆不到。臥室書桌上，有又長又扁的東西。','拿臥室的長尺，點沙發底下。']
+ if(n===4&&v.wiped)return ['','把四袋對回訂單','擦乾以後，丙袋看得到冰塊。從它開始。','點大門。題目裡也有「給我提示」。']
  if(n===4&&s.flags.bag&&!v.wiped)return ['','看清楚袋子裡面','袋子外面都是水氣。','門邊牆上掛著擦手巾。','拿擦手巾，點大門。']
  if(n===18&&!v.t1)return ['','先記下影子的樣子','動過以後，就不知道原本是什麼樣子。','臥室書桌上有描圖紙和鉛筆，組合起來。','拿著描圖紙和鉛筆，點坐著的那道影子。']
+ if(n===12&&!s.flags.rice){const m=[['pot','廚房的電鍋內鍋'],['left','廚房的冰箱'],['cold','餐桌正中間'],['chain','玄關的大門']].filter(([k])=>!s.clues.includes(k)).map(c=>c[1])
+  return m.length?['','弄清楚這碗飯是哪來的','先想有哪些可能，再一個一個推翻。','線索散在廚房、餐廳和玄關。','還沒看過：'+m.join('、')+'。']:['','弄清楚這碗飯是哪來的','線索齊了，按「想一想」。','每個說法，配一條跟它對不起來的線索。','鍋裡的份量推翻多盛，沒撕過的膠帶推翻剩飯，涼的桌面推翻墊東西，反鎖的門推翻外人。']}
+ if(n===13)return has(2)?['','替這雙筷子做記號','筷子每雙都一樣。手邊有什麼能綁上去？','點紅棉線，再點木筷，綁在一起。']:['','把碗筷分開放','放到平常拿不到的地方，明天才分得出來。','拿著'+s.inv.filter(k=>k===3||k===5).map(k=>items[k][0]).join('或')+'，點廚房上方的櫥櫃。']
+ if(n===16){const c=k=>s.clues.includes(k)
+  return !c('chip')?['','桌上這副，是昨晚那副嗎','碗要比，筷子也要比。','昨晚那副收在廚房上櫃。','打開上櫃，點最上層的碗，轉到同一個方向再比。']:!c('knot')?['','筷子也要比','碗比過了。筷子昨晚做過記號。','拿起手上的木筷，點櫃子裡那雙。']
+   :['','把不可能的劃掉','都比過了，按「想一想」。','每個說法，配一條跟它對不起來的線索。','還在布上的碗，推翻又拿出來。沒動過的死結，推翻換過筷子。吻合的缺口，推翻只是長得像。']}
+ if(n===18&&v.t1&&!v.t2&&!(s.light===7&&s.raise===3)){const m=[s.raise===3?'':'請兩個人各抬一次手',s.light&1?'':'換成頂燈',s.light&2?'':'拉上窗簾',s.light&4?'':'搬走椅子'].filter(Boolean)
+  return ['','看清楚坐著的是什麼','第一張描好了。現在可以動了。','先分出哪兩道是自己的，再把燈、窗、椅子都換過。','還沒做：'+m.join('、')+'。'+(s.raise!==3&&s.light&1?'頂燈下看不出抬手，先把立燈開回來。':'')]}
+ if(n===20&&s.tests.length){const f=found(),y=[...s.tests].reverse().find(v=>v.who),a=s.tests.find(v=>!v.who),at=v=>'「'+seats[v.seat]+'、'+sets[v.set]+'」'
+  if(s.tests.length>=TRIES)return ['','四次用完了','跟前面試過的比，一次只換一樣。','按「收掉，重新試四次」。','第一次以安坐，第二次只換成聿舟。後面兩次都讓聿舟坐，一次只換座位，一次只換碗。']
+  return ['','找出多一副碗筷的條件','跟前面試過的比，一次只換一樣。','以安坐的時候不會多，看不出座位和碗有沒有關係。',!f[0]?(a?'照'+at(a)+'那次擺，只換成聿舟坐。':'照'+at(y)+'那次擺，只換成以安坐。'):'請聿舟坐，照'+at(y)+'那次擺，只換'+(f[1]?'碗':'座位')+'。']}
  if(n===18&&s.light===7&&s.raise===3&&!v.t2)return ['','再描一張','都動過了。跟第一張比，才知道誰沒動。','拿描圖紙和鉛筆，點坐著的那道影子。']
- if(n===19&&s.x.trip===3)return ['','看清楚地上','路燈太高，照不出鞋印。','聿舟說，光要貼著地照。','拿手電筒，點地面。']}
+ if(n===19&&s.x.trip===3)return ['','看清楚地上','路燈太高，照不出鞋印。','光從上面打下來看不見。換成貼著地照，濕的地方會反光。','拿手電筒，點地面。']}
