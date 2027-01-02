@@ -42,6 +42,7 @@ for(const line of s?.q||[]){
  if(line[2]==='CG025+TH2')line[2]='CG025'
 }
 if(s&&!s.x){s.x=newX([['basin','paper'],['mesh'],['bag'],['trace'],['exit','signs','prints']].filter((_,i)=>s.n>[0,1,4,18,18][i]).flat());if(s.n>=19)s.x.trip=5;if(s.fan>3)s.x.done.push('mesh')} // 舊存檔：走過的段落不補題
+if(s&&!s.tm)s.tm=newTm(1) // 舊存檔：從現在開始計時
 if(s&&!s.four){s.tests=[];s.last=null;s.four=1} // 舊存檔：換座位改成四次，從頭試
 const people=[A,Y],seats=['靠窗','靠門'],sets=['白瓷碗','淺褐陶碗'],sides=['左邊的碗','中間的碗','右邊的碗']
 
@@ -68,7 +69,7 @@ function next(note){if(note)s.notes.push(note);s.n++;s.level=0;s.sel=0;panel='';
 function fail(msg){warning=msg;s.miss++;sfx('tight')}
 if(s&&s.n===19&&s.x.trip<3&&(s.x.trip>0||s.inv.length)&&s.x.st?.loop===undefined){s.x.trip=0;s.r=5;s.inv=[];s.q=[]} // 舊存檔：樓梯間改版，從玄關重新出門
 function start(){
- s={n:0,r:3,q:[],inv:[],sel:0,notes:[],flags:{},fan:0,box:0,cups:0,temp:[0,0],light:0,who:0,seat:0,set:0,tests:[],wind:[],clues:['warm','memo'],board:{rice:['','','',''],set:['','','']},row:0,took:0,four:1,plan:{t:[2,1],a:[1,1],y:[4,2],p:[0,0],r:[3,0],small:0,turn:0,pick:''},rot:5,raise:0,x:newX(),tips:0,level:0,miss:0,mute:s?.mute||false,guide:false}
+ s={n:0,r:3,q:[],inv:[],sel:0,notes:[],flags:{},fan:0,box:0,cups:0,temp:[0,0],light:0,who:0,seat:0,set:0,tests:[],wind:[],clues:['warm','memo'],board:{rice:['','','',''],set:['','','']},row:0,took:0,four:1,plan:{t:[2,1],a:[1,1],y:[4,2],p:[0,0],r:[3,0],small:0,turn:0,pick:''},rot:5,raise:0,x:newX(),tips:0,level:0,miss:0,mute:s?.mute||false,guide:false,tm:newTm()}
  home=false;panel='';view=''
  play(`#BLACK
 （現代，台灣。這場雨下到第五天了。）
@@ -242,7 +243,8 @@ function modal(){
  switch(panel){
  case 'credits':t='製作與授權';b=p('寄名　第一部・第一章試玩版\n靜態插圖為本專案以 AI 圖像工具製作，走廊影子、草圖與紅線以程式繪製。\n雨、敲門、開箱、碗筷、椅子、布料等為真人錄音，影子的驚悚音效取自 Freesound，其餘短音由程式合成。\n人物配音為 AI 合成語音（Google Gemini 3.8 Flash TTS），虛構聲線，試音中，只有部分台詞。')+'<p><a href="https://commons.wikimedia.org/wiki/File:Rain_(1).ogg" target="_blank" rel="noopener">Rain (1)</a> · ezwa（pdsounds.org）· 公有領域</p>'+p('物件錄音：stephan、chocoholic、thore（pdsounds.org，經 Wikimedia Commons）· 公有領域。錄音均經剪輯並調整音量。\n影子音效：bewareofkites20、ericnorcross81、loudernoises、Tommi3426、craigsmith、IENBA、qubodup、courtneyeck（freesound.org）· CC0 1.0。');break
  case 'reset':t='重頭開始？';b=p('將覆蓋這個瀏覽器的第一章進度。')+btn('start','確認重玩','main')+btn('close','取消');break
- case 'menu':t='第三位客人';b=p(saved?'已自動儲存在此瀏覽器。':'此瀏覽器無法儲存進度。')+btn('mute',s.mute?'開啟聲音':'關閉聲音')+btn('guide',s.guide?'隱藏互動點':'標示可互動處')+btn('help','玩法')+btn('credits','製作與授權')+btn('home','回標題');break
+ case 'menu':t='第三位客人';b=p(saved?'已自動儲存在此瀏覽器。':'此瀏覽器無法儲存進度。')+btn('mute',s.mute?'開啟聲音':'關閉聲音')+btn('guide',s.guide?'隱藏互動點':'標示可互動處')+btn('time','遊玩時間　'+mmss(s.tm.all))+btn('help','玩法')+btn('credits','製作與授權')+btn('home','回標題');break
+ case 'time':t='遊玩時間';b=timeBody()+p('回標題、切到別的畫面，或三分鐘沒有動作，都不會計時。紀錄只留在這個瀏覽器。');break
  case 'help':t='屋內探索';b=p('點場景裡的物件調查。點下方地名移動，點對話往下讀。')+p('點一下道具拿在手上，再點要使用的地方。再點一次道具就能放下。右下角可以查看細節。')+p('有些道具可以組合。先點一件，再點另一件。')+p('找不到路時，試試「提示」，或在選單開啟互動點。');break
  case 'notes':t='以安的筆記';b='<div class="reading">'+(s.notes.map(p).join('')||p('雨一直下。記得把畫稿交出去。'))+'</div>';break
  case 'hint':t='想一想';const h=n===12&&s.flags.rice?['','把碗洗好','水槽裡還剩最後一只碗。','點廚房的水槽。']:tripHint()||steps[n];b=p(h[1])+h.slice(2,2+s.level).map(p).join('')+(s.level<h.length-2?btn('more',['給我一點方向','看具體做法','直接看答案'][s.level]):btn('guide',s.guide?'隱藏互動點':'標示可互動處'))+(n===20?btn('skiptest','跳過這題，繼續劇情 ›','skip'):'');break
@@ -264,7 +266,7 @@ function modal(){
   +'<h3>要弄清楚的事　'+found().filter(Boolean).length+'／3</h3><ul class="facts">'+FACTS.map(([ask,ans],i)=>found()[i]?'<li class="known">✓ '+ans+'</li>':'<li>？ '+ask+'</li>').join('')+'</ul>'
   +(tests.length?'<h3>試過的擺法</h3>':'')+tests.map((o,i)=>'<div class="rec'+(fresh===i?' fresh'+(warning?' known':''):'')+'">'+people[o.who]+'　'+seats[o.seat]+'　'+sets[o.set]+'　／　<b>'+(o.who?'三副':'兩副')+'</b></div>').reverse().join('')
   break
- case 'end':t='第一章　完';b=p('第三位客人')+p('查看提示 '+s.tips+' 次\n額外發現 '+s.notes.filter(x=>x.startsWith('◇')).length+' 則')+btn('review','回看筆記')+btn('home','回標題')+btn('reset','重新試玩');break
+ case 'end':t='第一章　完';b=p('第三位客人')+p('查看提示 '+s.tips+' 次\n額外發現 '+s.notes.filter(x=>x.startsWith('◇')).length+' 則')+timeBody()+btn('review','回看筆記')+btn('home','回標題')+btn('reset','重新試玩');break
  }
  return '<div class="veil"><section class="card" role="dialog" aria-modal="true">'+row('<h2>'+t+'</h2>',panel==='end'?'':btn('close','×','close'))+b+(warning?'<p role="status" class="clue warn">'+warning+'</p>':'')+'</section></div>'
 }
@@ -573,6 +575,7 @@ function act(a){
   play('#'+(i===2?before:hall())+'\n'+['（頂燈亮了，兩人的影子縮到腳下。）\n以安：它怎麼沒變？','（車燈從窗簾後滑過。）\n!breath\n聿舟：窗戶關好了。','以安：這張椅子，你昨天不是說要搬回房間？\n聿舟：……搬到一半，我就睡著了。\n以安：你抓這邊。我不想走到它前面。\n#'+hall()+'\n!chair\n（椅子搬開了。那個人還坐在原來的高度。）'][i]);return
  }
  switch(a){
+ case 'copytime':copyTime();break
  case 'start':start();break
  case 'resume':home=false;break
  case 'review':panel='notes';break
@@ -925,7 +928,7 @@ function act(a){
  case 'notit':play('（這兩道，跟著燈縮到腳邊去了。是他們自己的影子。）');break
  case 'run':run();break
  case 'again':s.tests=[];s.last=null;s.notes=s.notes.filter(v=>!FACTS.some(f=>f[1]===v));sfx('put');break
- case 'skiptest':if(s.n===20)act('person');break
+ case 'skiptest':if(s.n===20){s.flags.skipped=1;act('person')}break
  case 'person':
   next('在家裡試過的兩個位置、兩種碗，只要坐下的是聿舟，就會多一副。');play(`@120
 以安：在家裡，剛才試過的兩個位置……只要坐下來的是你，就會多一副。
@@ -1018,7 +1021,7 @@ game.addEventListener('click',e=>{
   if(note&&hit)card.scrollTop+=Math.max(0,hit.getBoundingClientRect().bottom+12-note.getBoundingClientRect().top)
  }
 })
-if(stairsOnly&&!s){start();home=true;Object.assign(s,{n:19,r:5,q:[]});s.x=newX(['basin','paper','mesh','bag','trace'])} // 試玩用：網址加 #stairs 直接從出門開始，存檔分開
+if(stairsOnly&&!s){start();home=true;s.tm=newTm(1);Object.assign(s,{n:19,r:5,q:[]});s.x=newX(['basin','paper','mesh','bag','trace'])} // 試玩用：網址加 #stairs 直接從出門開始，存檔分開
 render()
 // 進場後在背景依序備好常用場景，換房間不閃黑
 addEventListener('load',()=>['X_nobasin','X_noglass','X_nopencil','X_nocloth','X_nodrip','X_night','BG002','X_leak','CG010','CG011','CG111','CG112','BG003b','CG049','CG048','BG006','BG001','BG005','BG004','CG015','CG047','BG007','X_driver','OBJ024'].forEach(load))

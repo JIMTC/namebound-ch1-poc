@@ -236,3 +236,6 @@ div.rec{margin-top:7px;border:1px solid var(--edge);text-align:center}
 .paste{animation:show .9s .6s both}
 .stepin{animation:stepin 1.1s .9s cubic-bezier(.4,0,.3,1) both}@keyframes stepin{from{clip-path:inset(0 54% 0 46%)}45%,60%{clip-path:inset(0 54% 0 38.500%)}to{clip-path:inset(0 54% 0 30%)}}
 @media(prefers-reduced-motion:reduce){.dust,.paste,.stepin{animation:none}.bare{display:none}}
+
+.card .total{font-size:18px}.card .total b{font-size:22px;color:#ffdc98}
+.card .times li{display:flex;justify-content:space-between;gap:12px}.card .times b{white-space:nowrap;font-weight:400;color:#f3d7a6}
